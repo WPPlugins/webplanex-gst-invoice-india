@@ -1,0 +1,386 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+if (!class_exists('WebPlanexGSTCustomFields')) {
+    class WebPlanexGSTCustomFields
+    {
+
+        public function __construct()
+        {
+            $b2benabled = get_option('webplanex_gst_b2b_integration', 0);
+            if ($b2benabled) {
+                // Register fields for block-based checkout (WooCommerce 8.3+)
+                if (function_exists('woocommerce_register_additional_checkout_field')) {
+                    woocommerce_register_additional_checkout_field(array(
+                        'id'       => 'webplanex-gst/gst_number',
+                        'label'    => __('GST Number', 'webplanex-gst'),
+                        'location' => 'order',
+                        'type'     => 'text',
+                        'required' => false,
+                        'sanitize_callback' => 'sanitize_text_field',
+                        'validate_callback' => function ($value) {
+                            if (!empty($value) && !preg_match('/^[0-9A-Z]{15}$/', $value)) {
+                                return new WP_Error('invalid_gst_number', __('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'));
+                            }
+                            return true;
+                        },
+                    ));
+                    woocommerce_register_additional_checkout_field(array(
+                        'id'       => 'webplanex-gst/company_name',
+                        'label'    => __('Company Name', 'webplanex-gst'),
+                        'location' => 'order',
+                        'type'     => 'text',
+                        'required' => false,
+                        'sanitize_callback' => 'sanitize_text_field',
+                    ));
+                }
+                add_action('woocommerce_init', array($this, 'add_block_checkout_fields'));
+                // Classic checkout fields
+                add_action('woocommerce_after_order_notes', array($this, 'add_checkout_fields'));
+                add_action('woocommerce_checkout_process', array($this, 'validate_fields'));
+                add_action('woocommerce_checkout_update_order_meta', array($this, 'save_fields'));
+                add_action('woocommerce_admin_order_data_after_billing_address', array($this, 'display_in_admin'), 10, 1);
+                // REST API
+                add_filter('woocommerce_rest_prepare_shop_order_object', array($this, 'add_rest_data'), 10, 3);
+            }
+
+            // Add Invoice download button customer account page
+            $accountpageenabled = get_option('webplanex_gst_invoice_btn_account_page_integration', 0);
+            if ($accountpageenabled) {
+                // Add Invoice download button customer account page
+                add_filter('woocommerce_account_orders_columns', array($this, 'add_invoice_column'));
+                add_action('woocommerce_my_account_my_orders_column_invoice_download', array($this, 'add_invoice_download_button'));
+
+                // Add Invoice download button order details page admin
+                add_action('woocommerce_admin_order_data_after_order_details', array($this, 'add_invoice_button_admin_single'), 10, 1);
+            }
+
+            // Add Invoice download button order notification email
+            $emailenabled = get_option('webplanex_gst_invoice_btn_email_integration', 0);
+            if ($emailenabled) {
+                add_action('woocommerce_email_after_order_table', array($this, 'add_invoice_button_to_email'), 10, 4);
+            }
+        }
+
+        /** Add CSS for UI */
+        public function add_custom_css()
+        {
+            echo '<style>
+                .custom-cart-fields, #custom_checkout_field {
+                    border: 1px solid #ccc; padding: 15px; margin-top: 15px; border-radius: 6px; background: #f9f9f9;
+                }
+                .custom-cart-fields h3, #custom_checkout_field h3 {
+                    font-size: 16px; margin-bottom: 10px; color:#333;
+                }
+                .custom-cart-fields input, #custom_checkout_field input {
+                    width:100%; padding:8px; margin:5px 0; border:1px solid #ccc; border-radius:4px;
+                }
+                .custom-mini-cart-fields {
+                    border-top:1px solid #ddd; padding:15px; background:#fafafa;
+                }
+                .custom-mini-cart-fields h3 { font-size:15px; margin-bottom:8px; }
+                .custom-mini-cart-fields input { width:100%; margin-bottom:8px; padding:6px; border:1px solid #ccc; border-radius:4px; }
+                #save-mini-cart-fields {
+                    background:#2271b1; color:#fff; border:none; padding:8px 15px; cursor:pointer; border-radius:4px; font-size:14px;
+                }
+                #mini-cart-message { margin-top:8px; font-size:13px; color:green; display:none; }
+            </style>';
+        }
+
+        /** Checkout page fields */
+        public function add_block_checkout_fields()
+        {
+            // Company Name field
+            woocommerce_register_additional_checkout_field(array(
+                'id'       => 'webplanex-gst/company_name',
+                'label'    => __('Company Name', 'webplanex-gst'),
+                'location' => 'order',
+                'type'     => 'text',
+                'required' => false,
+                'sanitize_callback' => function ($value) {
+                    return sanitize_text_field($value);
+                },
+            ));
+
+            // GST Number field
+            woocommerce_register_additional_checkout_field(array(
+                'id'       => 'webplanex-gst/gst_number',
+                'label'    => __('GST Number', 'webplanex-gst'),
+                'location' => 'order', // 'order', 'contact', or 'address'
+                'type'     => 'text',
+                'required' => false,
+                'sanitize_callback' => function ($value) {
+                    return sanitize_text_field($value);
+                },
+                'validate_callback' => function ($value) {
+                    if (! empty($value) && ! preg_match('/^[0-9A-Z]{15}$/', $value)) {
+                        return new WP_Error('invalid_gst_number', __('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'));
+                    }
+                    return true;
+                },
+            ));
+        }
+
+        /** Cart page fields */
+        public function add_cart_fields()
+        {
+            $company_name = WC()->session->get('company_name', '');
+            $gst_number = WC()->session->get('gst_number', '');
+?>
+            <div class="custom-cart-fields">
+                <h3><?php esc_html_e('Enter Details for B2B invoice', 'webplanex-gst'); ?></h3>
+                <p>
+                    <label><?php esc_html_e('Company Name', 'webplanex-gst'); ?></label>
+                    <input type="text" name="company_name" id="company_name" value="<?php echo esc_attr($company_name); ?>" />
+                </p>
+                <p>
+                    <label><?php esc_html_e('GST Number', 'webplanex-gst'); ?></label>
+                    <input type="text" name="gst_number" id="gst_number" value="<?php echo esc_attr($gst_number); ?>" />
+                </p>
+            </div>
+            <script>
+                jQuery(function($) {
+                    $('body').on('change', '#company_name, #gst_number', function() {
+                        $.post('<?php echo admin_url('admin-ajax.php'); ?>', {
+                            action: 'save_custom_cart_fields',
+                            company_name: $('#company_name').val(),
+                            gst_number: $('#gst_number').val()
+                        });
+                    });
+                });
+            </script>
+        <?php
+        }
+
+        public function inject_js_for_cart_drawer()
+        {
+        ?>
+            <script>
+                jQuery(document).ready(function($) {
+                    function appendCustomFields() {
+                        if ($('.custom-mini-cart-fields').length === 0 && $('.wc-block-mini-cart__items').length) {
+                            $('.wc-block-mini-cart__items').after(`
+                            <div class="custom-mini-cart-fields">
+                                <h3>Enter Details for B2B invoice</h3>
+                                <p><input type="text" id="mini_company_name" placeholder="Company Name"></p>
+                                <p><input type="text" id="mini_gst_number" placeholder="GST Number"></p>
+                                <button id="save-mini-cart-fields">Save Details</button>
+                                <div id="mini-cart-message">Details saved!</div>
+                            </div>
+                        `);
+
+                            // Fetch session values
+                            $.post('<?php echo admin_url('admin-ajax.php'); ?>', {
+                                action: 'get_custom_cart_fields'
+                            }, function(res) {
+                                if (res.success) {
+                                    $('#mini_company_name').val(res.data.company_name);
+                                    $('#mini_gst_number').val(res.data.gst_number);
+                                }
+                            });
+
+                            // Save details
+                            $(document).on('click', '#save-mini-cart-fields', function(e) {
+                                e.preventDefault();
+                                $.post('<?php echo admin_url('admin-ajax.php'); ?>', {
+                                    action: 'save_custom_cart_fields',
+                                    company_name: $('#mini_company_name').val(),
+                                    gst_number: $('#mini_gst_number').val()
+                                }, function() {
+                                    $('#mini-cart-message').fadeIn().delay(1500).fadeOut();
+                                    $(document.body).trigger('wc_fragment_refresh');
+                                });
+                            });
+                        }
+                    }
+                    appendCustomFields();
+                    $(document.body).on('wc_fragments_refreshed wc_fragment_refresh', appendCustomFields);
+
+                    // Detect dynamically inserted mini cart using MutationObserver
+                    var observer = new MutationObserver(function(mutations) {
+                        mutations.forEach(function() {
+                            appendCustomFields();
+                        });
+                    });
+                    observer.observe(document.body, {
+                        childList: true,
+                        subtree: true
+                    });
+                });
+            </script>
+<?php
+        }
+
+        /** Checkout page fields */
+        public function add_checkout_fields($checkout)
+        {
+            $company_name = WC()->session->get('company_name', '');
+            $gst_number = WC()->session->get('gst_number', '');
+
+            echo '<div id="custom_checkout_field"><h3>' . __('Enter Details for B2B invoice', 'webplanex-gst') . '</h3>';
+
+            woocommerce_form_field('company_name', array(
+                'type'        => 'text',
+                'class'       => array('form-row-wide'),
+                'label'       => __('Company Name', 'webplanex-gst'),
+                'required'    => false,
+            ), $checkout->get_value('company_name') ?: $company_name);
+
+            woocommerce_form_field('gst_number', array(
+                'type'        => 'text',
+                'class'       => array('form-row-wide'),
+                'label'       => __('GST Number', 'webplanex-gst'),
+                'required'    => false,
+            ), $checkout->get_value('gst_number') ?: $gst_number);
+
+            echo '</div>';
+        }
+
+        /** Validate */
+        public function validate_fields()
+        {
+            if (!empty($_POST['gst_number']) && !preg_match('/^[0-9A-Z]{15}$/', $_POST['gst_number'])) {
+                wc_add_notice(__('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'), 'error');
+            }
+        }
+
+        /** Save order meta + update session */
+        public function save_fields($order_id)
+        {
+            if (!empty($_POST['company_name'])) {
+                update_post_meta($order_id, '_company_name', sanitize_text_field($_POST['company_name']));
+                WC()->session->set('company_name', sanitize_text_field($_POST['company_name']));
+            }
+            if (!empty($_POST['gst_number'])) {
+                update_post_meta($order_id, '_gst_number', sanitize_text_field($_POST['gst_number']));
+                WC()->session->set('gst_number', sanitize_text_field($_POST['gst_number']));
+            }
+        }
+
+        /** Admin order page */
+        public function display_in_admin($order)
+        {
+            echo '<p><strong>' . __('Company Name', 'webplanex-gst') . ':</strong> ' . esc_html(get_post_meta($order->get_id(), '_company_name', true)) . '</p>';
+            echo '<p><strong>' . __('GST Number', 'webplanex-gst') . ':</strong> ' . esc_html(get_post_meta($order->get_id(), '_gst_number', true)) . '</p>';
+        }
+
+        /** AJAX save */
+        public function ajax_save_fields()
+        {
+            if (isset($_POST['company_name'])) {
+                WC()->session->set('company_name', sanitize_text_field($_POST['company_name']));
+            }
+            if (isset($_POST['gst_number'])) {
+                WC()->session->set('gst_number', sanitize_text_field($_POST['gst_number']));
+            }
+            wp_send_json_success();
+        }
+
+        /** AJAX get fields */
+        public function ajax_get_fields()
+        {
+            wp_send_json_success([
+                'company_name' => WC()->session->get('company_name', ''),
+                'gst_number' => WC()->session->get('gst_number', '')
+            ]);
+        }
+
+        /** Add fields to WooCommerce REST API response */
+        public function add_rest_data($response, $object, $request)
+        {
+            // Try block checkout meta keys first
+            $block_gst = $object->get_meta('_wc_other/webplanex-gst/gst_number');
+            $block_company = $object->get_meta('_wc_other/webplanex-gst/company_name');
+
+            // Fallback to classic checkout meta keys
+            $classic_gst = get_post_meta($object->get_id(), '_gst_number', true);
+            $classic_company = get_post_meta($object->get_id(), '_company_name', true);
+
+            // Use block values if available, otherwise use classic values
+            $response->data['gst_number'] = $block_gst ? $block_gst : $classic_gst;
+            $response->data['company_name'] = $block_company ? $block_company : $classic_company;
+
+            return $response;
+        }
+
+        /** Clear session after order completion */
+        public function clear_session_after_order()
+        {
+            WC()->session->__unset('company_name');
+            WC()->session->__unset('gst_number');
+        }
+
+        public function add_invoice_column($columns)
+        {
+            $new_columns = [];
+            foreach ($columns as $key => $column) {
+                $new_columns[$key] = $column;
+                if ($key === 'order-actions') {
+                    $new_columns['invoice_download'] = __('Invoice', 'woocommerce');
+                }
+            }
+            return $new_columns;
+        }
+
+        public function add_invoice_download_button($order)
+        {
+            $order_id = $order->get_id();
+
+            $app_url = WEBPLANEX_GST_APP_URL;
+            $shop_url = WEBPLANEX_GST_BASE_URL;
+            // Encrypt Order ID
+            $encrypted_id = $this->encrypt_order_id($order_id);
+            $invoice_url = $app_url . '/download-pdf?id=' . $encrypted_id . '&shop=' . $shop_url;
+
+            echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button" style="margin-left:5px;">'
+                . __('Download GST Invoice', 'woocommerce') . '</a>';
+        }
+
+        public function encrypt_order_id($order_id)
+        {
+            $secret_key = 'Njqp1Wt83p3F2FzIj12Bf8uIUFXihQJ1DvqsTPbZuZ8hIbMjnv';
+            $method = 'AES-256-CBC';
+            $iv = substr(hash('sha256', $secret_key), 0, 16);
+            $encrypted = openssl_encrypt($order_id, $method, $secret_key, 0, $iv);
+            return urlencode(base64_encode($encrypted));
+        }
+
+        public function add_invoice_button_admin_single($order)
+        {
+            $order_id = $order->get_id();
+            // SaaS URL and Shop URL
+            $app_url  = WEBPLANEX_GST_APP_URL;
+            $shop_url = WEBPLANEX_GST_BASE_URL;
+
+            $encrypted_id = $this->encrypt_order_id($order_id);
+            $invoice_url = $app_url . '/download-pdf?id=' . $encrypted_id . '&shop=' . $shop_url;
+            // Display Button
+            echo '<div class="order_data_column" style="margin-top:10px;">
+                <a href="' . $invoice_url . '" class="button button-primary" target="_blank">
+                    ' . __('Download GST Invoice', 'woocommerce') . '
+                </a>
+              </div>';
+        }
+
+        public function add_invoice_button_to_email($order, $sent_to_admin, $plain_text, $email)
+        {
+            $order_id = $order->get_id();
+            // SaaS App URL and Shop URL
+            $app_url = WEBPLANEX_GST_APP_URL;
+            $shop_url = WEBPLANEX_GST_BASE_URL;
+            $encrypted_id = $this->encrypt_order_id($order_id);
+            // Button URL
+            $invoice_url = $app_url . '/download-pdf?id=' . $encrypted_id . '&shop=' . $shop_url;
+
+            echo '<p style="margin:20px 0;">
+                    <a href="' . esc_url($invoice_url) . '" style="background:#96588a;color:#fff;padding:12px 24px;text-decoration:none;border-radius:3px;font-weight:bold;">
+                        ' . __('Download GST Invoice', 'woocommerce') . '
+                    </a>
+                </p>';
+        }
+    }
+
+    new WebPlanexGSTCustomFields();
+}

@@ -1,11 +1,13 @@
 === WebPlanex: GST Invoice India ===
 Contributors: WebPlanex
+Version: 1.1
 Tags: WooCommerce, GST, Invoice, Tax, India
-Requires at least: 5.0
-Tested up to: 6.8
-Stable tag: 1.0
-License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Requires at least: 6.2
+Tested up to: 6.8.2
+Stable tag: 1.1
+Requires PHP: 7.3
+License: GPLv3
+License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
 Automated Tax Compliance & Streamlined Billing for WooCommerce. Generate GST-compliant invoices effortlessly and stay 100% compliant.
 
@@ -45,6 +47,13 @@ This plugin is designed exclusively for Indian merchants using WooCommerce, auto
 * **Invoice Customization**
   - Get 5 different invoice templates with customization options.
 
+&#9989; Tested OK with WooCommerce 10.0.4
+&#9989; Tested OK up to PHP 8.2
+
+== Third Party Compatibility ==
+The plugin is compatible with the following third party plugins:
+&#8226; [FOX – Currency Switcher Professional for WooCommerce](https://wordpress.org/plugins/woocommerce-currency-switcher/)
+
 == Subscription ==
 
 We offer tiered subscription options designed to scale with your business needs, ensuring affordability for startups and robust features for growing enterprises.
@@ -73,7 +82,95 @@ This plugin integrates with external services to deliver core functionality. By 
   - [Terms of Service](https://gst.webplanex.com/woocommerce/term-condition.html)
   - [Privacy Policy](https://gst.webplanex.com/woocommerce/privacy-policy.html)
 
+== Installation ==
+
+= Minimum Requirements =
+
+* PHP 7.3 or higher is recommended
+* WordPress 6.2 or higher is recommended
+
+= Steps to install the plugin =
+
+To install the plugin, follow the below steps:
+
+Step 1: Log in to your WordPress dashboard. 
+Step 2: Navigate to Plugins and select Add New. 
+Step 3: In the search bar, type “WebPlanex: GST Invoice India” and click Search Plugins. 
+Step 4: Once you find the WooCommerce PDF Invoice plugin by WebToffee, click on “Install Now”.
+Step 5: After installation, click “Activate” to activate the plugin. 
+
+== Frequently Asked Questions ==
+
+= Can customers download their invoices? =
+Yes, customers can download invoices from their account order list page and from order notification emails.
+
+= Does it support B2B invoices? =
+Yes, customers can enter their company name and GST number during checkout for B2B invoicing.
+
+= Why does your plugin require WooCommerce API access? =
+Webplanex GST Invoice India plugin requires API access to generate invoices directly from WooCommerce orders.
+
+= Is API access safe? What data is shared? =
+Yes! WooCommerce’s API uses strict OAuth2 protocols.  
+We only request access to:
+- Create webhooks  
+- View and manage coupons  
+- View and manage customers  
+- View and manage orders and sales reports  
+- View and manage products  
+Your customer data remains private and is never stored on our servers.
+
+= Why Sync Orders button do not pull orders? =
+If you have missing any current day order in orders list then using "Sync Orders" button you can pull them.  
+If you have orders more than 1 day old, then those orders will not pull by "Sync Orders" button. You need to contact us using Live Chat Support.
+
+= How to Download Invoice? =
+Click on the Orders menu link. On this Orders screen, you can see the Action buttons.  
+You have different options to download invoices, like Original, Duplicate, or Triplicate Invoice Copy.  
+You can also directly print invoices with the Print Invoice option beside the download option.
+
+= How to setup my Invoice branding? =
+If you want to have your Brand Name on the invoice you can do that by going to Invoice Settings and entering your brand name in the “Brand Name” text box.  
+Update the settings and download the invoice to check.
+
+= How can I change Invoice template? =
+We have created 5 invoice templates for you, and you can choose any one at a time.  
+Go to the Invoice Templates section, preview each template, and click on "Use This Template" for the one you want to activate.
+
+= How to change invoice number? =
+The invoice number will get automatically assigned for each order.  
+If you want to edit the invoice number manually, you can do so by clicking the Update Invoice button.
+
+= What is a credit note, and when is it generated in our app? =
+A credit note is a document issued to a customer when an order is canceled or refunded (fully or partially).  
+It serves as proof that the amount has been credited back to the customer’s account.  
+In our app, a credit note is automatically generated when:
+- An order is canceled  
+- A refund is issued for a previously paid invoice
+
+== Screenshots ==
+
+1. Main Page
+2. Dashboard 
+3. Orders List
+4. Setup GST & HSN Code page
+5. Settings
+6. Report Center
+7. Invoice Templates
+
 == Changelog ==
+
+= 1.1 =
+* B2B Invoice Implementation – Checkout Page:
+  - Added Company Name and GST Number fields to the checkout page.
+  - Captures B2B details from customers to generate GST-compliant invoices.
+
+* Invoice Download Button – Customer Account Page:
+  - Added an Invoice Download button to the customer's order list in their account.
+  - Admin can also download the invoice directly from the order details page in the dashboard.
+
+* Invoice Download Button – Order Notification Email:
+  - Added an Invoice Download button to order notification emails sent to customers.
 
 = 1.0 =
 * Initial release with core GST calculation.
@@ -84,3 +181,8 @@ This plugin integrates with external services to deliver core functionality. By 
 * Get 5 different invoice templates with customization options.
 * QR code to download invoice option.
 * Get useful sales reports with all necessary GST data.
+
+== Upgrade Notice ==
+
+= 1.1 =
+Added B2B invoice support with company name & GST number fields, and invoice download links for customers in their account and in order notification emails.
