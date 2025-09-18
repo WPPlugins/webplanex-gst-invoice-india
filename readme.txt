@@ -1,10 +1,10 @@
 === WebPlanex: GST Invoice India ===
 Contributors: WebPlanex
-Version: 1.1
+Version: 1.2
 Tags: WooCommerce, GST, Invoice, Tax, India
 Requires at least: 6.2
 Tested up to: 6.8.2
-Stable tag: 1.1
+Stable tag: 1.2
 Requires PHP: 7.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -47,7 +47,7 @@ This plugin is designed exclusively for Indian merchants using WooCommerce, auto
 * **Invoice Customization**
   - Get 5 different invoice templates with customization options.
 
-&#9989; Tested OK with WooCommerce 10.0.4
+&#9989; Tested OK with WooCommerce 10.1.2
 &#9989; Tested OK up to PHP 8.2
 
 == Third Party Compatibility ==
@@ -159,6 +159,9 @@ In our app, a credit note is automatically generated when:
 7. Invoice Templates
 
 == Changelog ==
+
+= 1.2 =
+* Added: Plugin now supports opening directly in the WordPress embed screen for easier access.
 
 = 1.1 =
 * B2B Invoice Implementation – Checkout Page:
