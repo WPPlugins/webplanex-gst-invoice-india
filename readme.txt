@@ -1,10 +1,10 @@
 === WebPlanex: GST Invoice India ===
 Contributors: WebPlanex
-Version: 1.2
+Version: 1.4
 Tags: WooCommerce, GST, Invoice, Tax, India
 Requires at least: 6.2
 Tested up to: 6.8.2
-Stable tag: 1.2
+Stable tag: 1.4
 Requires PHP: 7.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -96,7 +96,7 @@ To install the plugin, follow the below steps:
 Step 1: Log in to your WordPress dashboard. 
 Step 2: Navigate to Plugins and select Add New. 
 Step 3: In the search bar, type “WebPlanex: GST Invoice India” and click Search Plugins. 
-Step 4: Once you find the WooCommerce PDF Invoice plugin by WebToffee, click on “Install Now”.
+Step 4: Once you find the “WebPlanex: GST Invoice India”, click on “Install Now”.
 Step 5: After installation, click “Activate” to activate the plugin. 
 
 == Frequently Asked Questions ==
@@ -160,7 +160,7 @@ In our app, a credit note is automatically generated when:
 
 == Changelog ==
 
-= 1.2 =
+= 1.4 =
 * Added: Plugin now supports opening directly in the WordPress embed screen for easier access.
 
 = 1.1 =

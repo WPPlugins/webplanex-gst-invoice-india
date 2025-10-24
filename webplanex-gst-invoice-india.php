@@ -5,7 +5,7 @@
  * Requires Plugins: woocommerce
  * Plugin URI: https://gst.webplanex.com/woocommerce/
  * Description: Download GST-ready invoices. Get useful sales reports with all necessary data for orders, credit notes, and offline orders.
- * Version: 1.2
+ * Version: 1.4
  * Author: WebPlanex
  * Author URI: https://www.webplanex.com
  * License: GPLv2 or later
