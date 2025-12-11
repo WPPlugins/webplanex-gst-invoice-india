@@ -1,10 +1,10 @@
 === WebPlanex: GST Invoice India ===
 Contributors: WebPlanex
-Version: 1.4
+Version: 1.5
 Tags: WooCommerce, GST, Invoice, Tax, India
 Requires at least: 6.2
-Tested up to: 6.8.2
-Stable tag: 1.4
+Tested up to: 6.9
+Stable tag: 1.5
 Requires PHP: 7.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -14,6 +14,10 @@ Automated Tax Compliance & Streamlined Billing for WooCommerce. Generate GST-com
 == Description ==
 
 This plugin is designed exclusively for Indian merchants using WooCommerce, automating the generation of invoices that fully comply with India’s Goods and Services Tax (GST) regulations. By integrating with WooCommerce via REST API and webhooks, it dynamically pulls order details, product data, and customer information to create precise, audit-ready invoices with mandatory GST fields.
+
+If your store also sells globally and you need flexible invoicing for non-GST orders, you can pair this plugin with our global solution.
+
+Looking for flexible, worldwide invoicing? Check out the global [WooCommerce invoicing plugin by Webplanex](https://wordpress.org/plugins/webplanex-invoices/), which offers PDF customization for packing slips and supports multi-currency and multi-language invoices at 👉 [https://invoice.webplanex.com/woocommerce-pdf-invoices-packing-slips.html](https://invoice.webplanex.com/woocommerce-pdf-invoices-packing-slips.html)
 
 == Key Features for Indian Compliance ==
 
@@ -47,12 +51,13 @@ This plugin is designed exclusively for Indian merchants using WooCommerce, auto
 * **Invoice Customization**
   - Get 5 different invoice templates with customization options.
 
-&#9989; Tested OK with WooCommerce 10.1.2
+&#9989; Tested OK with WooCommerce 10.3.6
 &#9989; Tested OK up to PHP 8.2
 
 == Third Party Compatibility ==
 The plugin is compatible with the following third party plugins:
 &#8226; [FOX – Currency Switcher Professional for WooCommerce](https://wordpress.org/plugins/woocommerce-currency-switcher/)
+&#8226; [Sequential Order Number for WooCommerce](https://wordpress.org/plugins/wt-woocommerce-sequential-order-numbers/)
 
 == Subscription ==
 
@@ -148,6 +153,11 @@ In our app, a credit note is automatically generated when:
 - An order is canceled  
 - A refund is issued for a previously paid invoice
 
+= Can I use this plugin for global or international orders? =
+For global WooCommerce stores that need global invoice generation or multi-currency PDF invoices, Download WooCommerce invoicing plugin by WebPlanex which works seamlessly worldwide at [https://wordpress.org/plugins/webplanex-invoices/](https://wordpress.org/plugins/webplanex-invoices/)
+
+The GST plugin focuses only India’s GST compliance.
+
 == Screenshots ==
 
 1. Main Page
@@ -159,6 +169,9 @@ In our app, a credit note is automatically generated when:
 7. Invoice Templates
 
 == Changelog ==
+
+= 1.5 =
+* Added: Option to control when the “Download Invoice” button appears on the customer’s My Account page (Processing, Completed, or all order statuses).
 
 = 1.4 =
 * Added: Plugin now supports opening directly in the WordPress embed screen for easier access.

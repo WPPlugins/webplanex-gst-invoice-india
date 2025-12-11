@@ -333,9 +333,20 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             // Encrypt Order ID
             $encrypted_id = $this->encrypt_order_id($order_id);
             $invoice_url = $app_url . '/download-pdf?id=' . $encrypted_id . '&shop=' . $shop_url;
-
-            echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button" style="margin-left:5px;">'
-                . __('Download GST Invoice', 'woocommerce') . '</a>';
+            $statusenabled = get_option('webplanex_gst_invoice_btn_order_status_integration');
+            $accountpageenabled = get_option('webplanex_gst_invoice_btn_account_page_integration', 0);
+            if($order->status != "checkout-draft" && $order->status != "failed" && $accountpageenabled){
+                if($statusenabled == 1 && $order->status == "processing"){
+                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button" style="margin-left:5px;">'
+                        . __('Download GST Invoice', 'woocommerce') . '</a>';
+                }elseif($statusenabled == 2 && $order->status == "completed"){
+                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button" style="margin-left:5px;">'
+                        . __('Download GST Invoice', 'woocommerce') . '</a>';
+                }elseif($statusenabled == 0) {
+                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button ' . $statusenabled . '" style="margin-left:5px;">'
+                        . __('Download GST Invoice', 'woocommerce') . '</a>';
+                }
+            }
         }
 
         public function encrypt_order_id($order_id)
@@ -357,11 +368,13 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             $encrypted_id = $this->encrypt_order_id($order_id);
             $invoice_url = $app_url . '/download-pdf?id=' . $encrypted_id . '&shop=' . $shop_url;
             // Display Button
-            echo '<div class="order_data_column" style="margin-top:10px;">
-                <a href="' . $invoice_url . '" class="button button-primary" target="_blank">
-                    ' . __('Download GST Invoice', 'woocommerce') . '
-                </a>
-              </div>';
+            if($order->status != "checkout-draft" && $order->status != "failed"){
+                echo '<div class="order_data_column" style="margin-top:10px;">
+                    <a href="' . $invoice_url . '" class="button button-primary" target="_blank">
+                        ' . __('Download GST Invoice', 'woocommerce') . '
+                    </a>
+                  </div>';
+            }
         }
 
         public function add_invoice_button_to_email($order, $sent_to_admin, $plain_text, $email)
@@ -373,12 +386,13 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             $encrypted_id = $this->encrypt_order_id($order_id);
             // Button URL
             $invoice_url = $app_url . '/download-pdf?id=' . $encrypted_id . '&shop=' . $shop_url;
-
-            echo '<p style="margin:20px 0;">
-                    <a href="' . esc_url($invoice_url) . '" style="background:#96588a;color:#fff;padding:12px 24px;text-decoration:none;border-radius:3px;font-weight:bold;">
-                        ' . __('Download GST Invoice', 'woocommerce') . '
-                    </a>
-                </p>';
+            if($order->status != "checkout-draft" && $order->status != "failed"){
+                echo '<p style="margin:20px 0;">
+                        <a href="' . esc_url($invoice_url) . '" style="background:#96588a;color:#fff;padding:12px 24px;text-decoration:none;border-radius:3px;font-weight:bold;">
+                            ' . __('Download GST Invoice', 'woocommerce') . '
+                        </a>
+                    </p>';
+            }
         }
     }
 

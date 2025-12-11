@@ -54,6 +54,7 @@ if (!class_exists('WebPlanexGSTIntegration')) {
                 'b2b_integration'      => 0,
                 'invoice_btn_account_page_integration'  => 0,
                 'invoice_btn_email_integration'         => 0,
+                'invoice_btn_order_status_integration'  => 0,
             );
         }
 
@@ -67,6 +68,8 @@ if (!class_exists('WebPlanexGSTIntegration')) {
                 'b2b_integration'      => (int) get_option('webplanex_gst_b2b_integration', $defaults['b2b_integration']),
                 'invoice_btn_account_page_integration'  => (int) get_option('webplanex_gst_invoice_btn_account_page_integration', $defaults['invoice_btn_account_page_integration']),
                 'invoice_btn_email_integration'         => (int) get_option('webplanex_gst_invoice_btn_email_integration', $defaults['invoice_btn_email_integration']),
+                'invoice_btn_order_status_integration' =>(int)
+                    get_option('webplanex_gst_invoice_btn_order_status_integration', $defaults['invoice_btn_order_status_integration']),
             );
         }
 
@@ -80,7 +83,7 @@ if (!class_exists('WebPlanexGSTIntegration')) {
 
             foreach ($defaults as $key => $default) {
                 if (isset($data[$key])) {
-                    update_option('webplanex_gst_' . $key, $data[$key] ? 1 : 0);
+                    update_option('webplanex_gst_' . $key, $data[$key]);
                 }
             }
 

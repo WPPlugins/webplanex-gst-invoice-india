@@ -5,7 +5,7 @@
  * Requires Plugins: woocommerce
  * Plugin URI: https://gst.webplanex.com/woocommerce/
  * Description: Download GST-ready invoices. Get useful sales reports with all necessary data for orders, credit notes, and offline orders.
- * Version: 1.4
+ * Version: 1.5
  * Author: WebPlanex
  * Author URI: https://www.webplanex.com
  * License: GPLv2 or later
@@ -31,6 +31,7 @@ add_action('before_woocommerce_init', function() {
 require_once plugin_dir_path(__FILE__) . 'autoload.php';
 
 add_action('init', 'webplanex_gst_callback_for_setting_up_scripts');
+add_action('admin_footer', 'webplanex_gst_feedback_scripts');
 
 function webplanex_gst_callback_for_setting_up_scripts()
 {
@@ -38,10 +39,9 @@ function webplanex_gst_callback_for_setting_up_scripts()
         'webplanex-gst-custom-style',
         plugin_dir_url(__FILE__) . 'assets/css/custom-style.css', // Correct path CSS file
         array(),
-        '1.0',
+        '1.5',
         'all'
     );
-
     // Enqueue the custom style
     wp_enqueue_style('webplanex-gst-custom-style');
 }
@@ -569,4 +569,153 @@ function webplanex_gst_dismiss_notice_callback()
     update_option($option_name, $dismiss_until);
 
     wp_send_json_success();
+}
+function webplanex_gst_feedback_scripts()
+{
+    $reasons = array(
+        "No longer needed",
+        "Found a better alternative",
+        "The plugin has bugs or doesn't work properly",
+        "It doesn't have features I need",
+        "The plugin is difficult to use or set up",
+        "Not satisfied with support",
+        "Temporarily deactivating",
+    );
+    ?>
+    <div class="deactivate-feedback-webplanex-model" id="deactivate-feedback-webplanex-model">
+        <div class="deactivate-webplanex-gst-feedback-modal-wrap">
+            <div class="deactivate-webplanex-gst-feedback-modal-header">
+                <h3><?php echo esc_html("We're Sorry to See You Go"); ?></h3>
+                <button type="button" class="deactivate-webplanex-gst-feedback-modal-close"></button>
+                <h4 class="deactivate-webplanex-gst-feedback-caption"><?php echo esc_html("Your feedback helps us improve. Would you mind telling us why you're deactivating WebPlanex: GST Invoice India?"); ?></h4>
+            </div>
+            <div class="deactivate-webplanex-gst-feedback-modal-body">
+                <div class="webplanex-gst-feedback-checkbox-group gst-feedback-form-group">
+                    <?php foreach ($reasons as $key => $reason) { ?>
+                        <div class="gst-webplanex-form-item">
+                            <input class="gst-feedback-input-checkbox" id="gst_wpn_reason_<?php echo $key; ?>" type="checkbox" value="<?php echo $reason; ?>" name="feedback[]" />
+                            <label class="gst-webplanex-feedback-label" for="gst_wpn_reason_<?php echo $key; ?>"><?php echo $reason; ?></label>
+                        </div>
+                    <?php } ?>
+                    <div class="gst-webplanex-form-item">
+                        <div class="feedback-option" id="other_reason_main">
+                            <input type="checkbox" class="gst-feedback-input-checkbox" id="other_reason" name="">
+                            <label class="gst-webplanex-feedback-label" for="other_reason">
+                                <span class="option-title">Other reason</span>
+                            </label>
+                        </div>
+                        <textarea rows="5" cols="45" maxlength="500" class="gst-feedback-input-field" id="gst-feedback-input-field" name="other_feedback" placeholder="Something else (please specify here)" style="display: none;"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="deactivate-feedback-webplanex-modal-footer">
+                <button class="button-secondary gst-webplanex-feedback-modal-skip">
+                    <?php echo esc_html('Skip & Deactivate'); ?>
+                </button>
+                <button class="button-primary gst-webplanex-feedback-modal-submit" disabled>
+                    <?php echo esc_html('Submit & Deactivate'); ?>
+                </button>
+                <button class="button-secondary button-link-delete gst-webplanex-cancel-modal">
+                        <?php echo esc_html('Cancel'); ?>
+                </button>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function($) {
+            $(function() {
+                var modal = $('#deactivate-feedback-webplanex-model');
+                var deactivateLink = '';
+                $('a#deactivate-webplanex-gst-invoice-india').click(function(e) {
+                    e.preventDefault();
+                    modal.find("input, textarea").each(function() {
+                        if ($(this).is(":checkbox")) {
+                            $(this).prop("checked", false);
+                        } else {
+                            $(this).val("");
+                        }
+                    });
+                    modal.addClass('modal-active');
+                    deactivateLink = $(this).attr('href');
+                    modal.find('a.dont-bother-me').attr('href', deactivateLink).css('float', 'right');
+                });
+                modal.on('click', '.gst-webplanex-feedback-modal-skip', function(e) {
+                        e.preventDefault();
+                        modal.removeClass('modal-active');
+                        window.location.href = deactivateLink;
+                    });
+                modal.on('click', 'button.deactivate-webplanex-gst-feedback-modal-close, button.gst-webplanex-cancel-modal', function(e) {
+                    e.preventDefault();
+                    $('.gst-feedback-input-field').css("display", "none");
+                    modal.removeClass('modal-active');
+                });
+                modal.on('click', function(e) {
+                    if ($(event.target).closest(".deactivate-webplanex-gst-feedback-modal-wrap").length === 0) {
+                        e.preventDefault();
+                        $('.gst-feedback-input-field').css("display", "none");
+                        modal.removeClass('modal-active');
+                    }
+                });
+                modal.on('change keyup', 'input[name="feedback[]"], textarea[name="other_feedback"]', function() {
+                    if ($('input[name="feedback[]"]:checked').length > 0 ||
+                        $.trim($('textarea[name="other_feedback"]').val()).length > 0) {
+                        $('button.gst-webplanex-feedback-modal-submit').prop('disabled', false);
+                    } else {
+                        $('button.gst-webplanex-feedback-modal-submit').prop('disabled', true);
+                    }
+                });
+                document.getElementById('other_reason').addEventListener('change', function() {
+                    if (this.checked) {
+                        $('.gst-feedback-input-field').css("display", "block");
+                        $('#gst-feedback-input-field').focus();
+                    } else {
+                        $('.gst-feedback-input-field').css("display", "none");
+                    }
+                });
+                modal.on('click', 'button.gst-webplanex-feedback-modal-submit', function(e) {
+                    e.preventDefault();
+                    var button = $(this);
+                    var reasons = $("input[type='checkbox']:checked", modal).map(function() {
+                        return $(this).val();
+                    }).get();
+
+                    var feedback = $.trim($("textarea[name='other_feedback']", modal).val());
+                    $.ajax({
+                        url: ajaxurl,
+                        type: "POST",
+                        data: {
+                            action: "webplanex_gst_send_feedback",
+                            reasons: reasons,
+                            feedback: feedback,
+                        },
+                        success: function(res) {
+                            window.location.href = deactivateLink;
+                        }
+                    });
+                });
+            });
+        }(jQuery));
+    </script>
+<?php
+}
+add_action('wp_ajax_webplanex_gst_send_feedback', 'webplanex_gst_send_feedback');
+function webplanex_gst_send_feedback()
+{
+    $reasons  = $_POST['reasons'] ?? [];
+    $feedback = sanitize_text_field($_POST['feedback']);
+
+    $api_url = defined('WEBPLANEX_GST_API_URL') ? esc_url_raw(WEBPLANEX_GST_API_URL) : '';
+    $api_url = $api_url . 'wp-feedback-store';
+    $shop_url = WEBPLANEX_GST_BASE_URL;
+
+    $response = wp_remote_post($api_url, [
+        'headers' => ['Content-Type' => 'application/json'],
+        'body'    => json_encode([
+            'reasons'  => $reasons,
+            'feedback' => $feedback,
+            'shop_url' => $shop_url,
+        ])
+    ]);
+
+    wp_send_json_success("sent");
 }

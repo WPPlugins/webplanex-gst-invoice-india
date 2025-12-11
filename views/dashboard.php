@@ -18,7 +18,11 @@ if ($current_permalink === '') {
         </div>
     </div>
 <?php } ?>
-
+<style>
+    #wpcontent {
+        padding-left: 0;
+    }
+</style>
 <!-- Open app in embedded screen -->
 <iframe id="AppIframe" src="<?php echo esc_url($iframe_url); ?>" style="width:100%; height:100%; border:none;" frameborder="0"></iframe>
 <script>
