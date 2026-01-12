@@ -52,6 +52,7 @@ if (!class_exists('WebPlanexGSTIntegration')) {
         {
             return array(
                 'b2b_integration'      => 0,
+                'b2b_integration_required' => 0,
                 'invoice_btn_account_page_integration'  => 0,
                 'invoice_btn_email_integration'         => 0,
                 'invoice_btn_order_status_integration'  => 0,
@@ -66,6 +67,7 @@ if (!class_exists('WebPlanexGSTIntegration')) {
             $defaults = $this->wpnex_default_settings();
             return array(
                 'b2b_integration'      => (int) get_option('webplanex_gst_b2b_integration', $defaults['b2b_integration']),
+                'b2b_integration_required'      => (int) get_option('webplanex_gst_b2b_integration_required', $defaults['b2b_integration_required']),
                 'invoice_btn_account_page_integration'  => (int) get_option('webplanex_gst_invoice_btn_account_page_integration', $defaults['invoice_btn_account_page_integration']),
                 'invoice_btn_email_integration'         => (int) get_option('webplanex_gst_invoice_btn_email_integration', $defaults['invoice_btn_email_integration']),
                 'invoice_btn_order_status_integration' =>(int)

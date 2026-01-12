@@ -41,7 +41,11 @@ if (! class_exists('WebPlanexGSTAdminMenu')) {
             //require_once plugin_dir_path( __FILE__ ) . 'views/dashboard.php';
             //  Open app in embedded screen 
             $auth = new WebPlanexGSTHttpClient();
-            $response = $auth->request("verify-api-token");
+            $params = [];
+            if (isset($_GET['wcaction'])) {
+                $params['wcaction'] = sanitize_text_field($_GET['wcaction']);
+            }
+            $response = $auth->request("verify-api-token", $params);
             if (!empty($response) && isset($response->authUrl)) {
                 // wp_redirect(esc_url_raw($response->authUrl));
                 // exit;
@@ -55,3 +59,23 @@ if (! class_exists('WebPlanexGSTAdminMenu')) {
     // Initialize the Admin Menu Class
     new WebPlanexGSTAdminMenu();
 }
+add_action('admin_footer', function () {
+    if (!isset($_GET['wcaction'])) {
+        return;
+    }
+?>
+    <script>
+        (function() {
+            const url = new URL(window.location.href);
+            if (url.searchParams.get('wcaction') === 'bulk_downloads') {
+                url.searchParams.delete('wcaction');
+                window.history.replaceState({}, document.title, url.toString());
+            }
+            if (url.searchParams.get('wcaction') === 'downloads_invoice') {
+                url.searchParams.delete('wcaction');
+                window.history.replaceState({}, document.title, url.toString());
+            }
+        })();
+    </script>
+<?php
+});

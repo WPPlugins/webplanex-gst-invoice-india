@@ -1,11 +1,10 @@
 <?php
-
 /**
  * Plugin Name: WebPlanex: GST Invoice India
  * Requires Plugins: woocommerce
  * Plugin URI: https://gst.webplanex.com/woocommerce/
  * Description: Download GST-ready invoices. Get useful sales reports with all necessary data for orders, credit notes, and offline orders.
- * Version: 1.5
+ * Version: 1.6
  * Author: WebPlanex
  * Author URI: https://www.webplanex.com
  * License: GPLv2 or later
@@ -39,7 +38,7 @@ function webplanex_gst_callback_for_setting_up_scripts()
         'webplanex-gst-custom-style',
         plugin_dir_url(__FILE__) . 'assets/css/custom-style.css', // Correct path CSS file
         array(),
-        '1.5',
+        '1.6',
         'all'
     );
     // Enqueue the custom style
@@ -640,6 +639,8 @@ function webplanex_gst_feedback_scripts()
                     modal.find('a.dont-bother-me').attr('href', deactivateLink).css('float', 'right');
                 });
                 modal.on('click', '.gst-webplanex-feedback-modal-skip', function(e) {
+                        $('button.gst-webplanex-feedback-modal-skip').prop('disabled', true);
+                        $('button.gst-webplanex-feedback-modal-submit').prop('disabled', true);
                         e.preventDefault();
                         modal.removeClass('modal-active');
                         window.location.href = deactivateLink;
@@ -673,6 +674,8 @@ function webplanex_gst_feedback_scripts()
                     }
                 });
                 modal.on('click', 'button.gst-webplanex-feedback-modal-submit', function(e) {
+                    $('button.gst-webplanex-feedback-modal-skip').prop('disabled', true);
+                    $('button.gst-webplanex-feedback-modal-submit').prop('disabled', true);
                     e.preventDefault();
                     var button = $(this);
                     var reasons = $("input[type='checkbox']:checked", modal).map(function() {
@@ -719,3 +722,250 @@ function webplanex_gst_send_feedback()
 
     wp_send_json_success("sent");
 }
+add_action('admin_head', function () {
+?>
+    <style>
+        .wp-admin.edit-php.post-type-product table.wp-list-table.fixed {
+            table-layout: auto !important;
+        }
+    </style>
+<?php
+});
+
+add_action('admin_head', function () { ?>
+    <style>
+        .wpi-action-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .wpi-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #6ba6d8;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .wpi-btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .wpi-btn:hover {
+            background: #f0f7ff;
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+
+            document.querySelectorAll(".wpi-dots").forEach(function(dot) {
+                dot.addEventListener("click", function(e) {
+                    e.stopPropagation();
+
+                    const dropdown = this.closest(".wpi-dropdown");
+
+                    document.querySelectorAll(".wpi-dropdown").forEach(function(d) {
+                        if (d !== dropdown) d.classList.remove("active");
+                    });
+
+                    dropdown.classList.toggle("active");
+                });
+            });
+
+            document.addEventListener("click", function(e) {
+                if (e.target.closest(".wpi-menu")) {
+                    e.stopPropagation();
+                    return;
+                }
+
+                document.querySelectorAll(".wpi-dropdown").forEach(function(d) {
+                    d.classList.remove("active");
+                });
+            });
+
+            document.querySelectorAll("td.column-wpi_order_label_actions").forEach(function(td) {
+                td.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                });
+            });
+
+        });
+    </script>
+
+
+<?php });
+
+add_filter('bulk_actions-edit-shop_order', 'gst_add_bulk_download_action');
+
+add_filter('bulk_actions-woocommerce_page_wc-orders', 'gst_add_bulk_download_action');
+
+function gst_add_bulk_download_action($bulk_actions)
+{
+    $bulk_actions['gst_invoice_bulk_download'] = 'GST - Invoice Bulk download';//download_bulk_invoice
+    $bulk_actions['gst_shipping_bulk_download'] = 'GST - Shipping Label Bulk download'; //download_bulk_shipping_label
+    $bulk_actions['gst_packing_bulk_download'] = 'GST - Packing Label Bulk download'; //download_bulk_packing_label
+    $bulk_actions['gst_delivery_note_bulk_download'] = 'GST - Delivery Note Bulk download'; //download_bulk_delivery_note
+    return $bulk_actions;
+}
+
+add_filter('handle_bulk_actions-edit-shop_order', 'gst_handle_bulk_download_action', 10, 3);
+
+add_filter('handle_bulk_actions-woocommerce_page_wc-orders', 'gst_handle_bulk_download_action', 10, 3);
+
+function gst_handle_bulk_download_action($redirect_url, $action, $order_ids)
+{
+    $allowed_actions = [
+        'gst_invoice_bulk_download'  => 'invoice',
+        'gst_shipping_bulk_download' => 'shipping',
+        'gst_packing_bulk_download' => 'packing',
+        'gst_delivery_note_bulk_download' => 'deliverynote',
+    ];
+    if (!isset($allowed_actions[$action])) {
+        return $redirect_url;
+    }
+
+
+    $ids = implode(',', $order_ids);
+    return add_query_arg(['gst_download_trigger' => 1,'order_ids' => $ids,'gst_download_type' => $allowed_actions[$action]], admin_url('edit.php?post_type=shop_order'));
+}
+
+add_action('admin_notices', 'gst_bulk_download_notice');
+
+function gst_bulk_download_notice()
+{
+    if (empty($_GET['gst_bulk_download_done'])) {
+        return;
+    }
+        $count = intval($_GET['gst_bulk_download_done']);
+        echo '<div class="notice notice-success is-dismissible"><p><strong>' . $count . ' orders processed for Bulk Download.</strong></p></div>';
+}
+add_action('admin_footer', function () {
+    if (!isset($_GET['gst_download_trigger']) || empty($_GET['order_ids'])) {
+        return;
+    }
+    $order_ids = sanitize_text_field($_GET['order_ids']);
+    $shop_url  = site_url();
+    $api_base  = WEBPLANEX_GST_APP_URL;
+    $download_type = sanitize_text_field($_GET['gst_download_type'] ?? 'invoice');
+?>
+    <script>
+        jQuery(document).ready(function($) {
+
+            let orderIds = "<?php echo esc_js($order_ids); ?>";
+            let shopUrl = "<?php echo esc_js($shop_url); ?>";
+            let apiBase = "<?php echo esc_js($api_base); ?>";
+            let type = "<?php echo esc_js($download_type); ?>";
+
+            if (!orderIds || !apiBase) {
+                alert("Server configuration error");
+                return;
+            }
+
+            let waitWindow = window.open("", "_blank");
+
+            waitWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Please wait</title>
+                    <style>
+                        body {
+                            margin: 0;
+                            height: 100vh;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            background: #f7f7f7;
+                        }
+                        .loader {
+                            border: 8px solid #f3f3f3; /* Light grey */
+                            border-top: 8px solid #3498db; /* Blue */
+                            border-radius: 50%;
+                            width: 60px;
+                            height: 60px;
+                            animation: spin 1s linear infinite;
+                        }
+                        @keyframes spin {
+                            0% { transform: rotate(0deg); }
+                            100% { transform: rotate(360deg); }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="loader"></div>
+                </body>
+                </html>
+            `);          
+            const urlParams = new URLSearchParams(window.location.search);
+            switch (type) {
+                case 'shipping':
+                    downloadUrl = apiBase + "/shipping-bulk-download-pdf?order_ids=" + encodeURIComponent(orderIds) + "&shop_url=" + encodeURIComponent(shopUrl);
+                    break;
+                case 'packing':
+                    downloadUrl = apiBase + "/packing-bulk-download-pdf?order_ids=" + encodeURIComponent(orderIds) + "&shop_url=" + encodeURIComponent(shopUrl);
+                    break;
+                case 'deliverynote':
+                    downloadUrl = apiBase + "/deliverynote-bulk-download-pdf?order_ids=" + encodeURIComponent(orderIds) + "&shop_url=" + encodeURIComponent(shopUrl);
+                    break;
+                default: // invoice
+                    downloadUrl = apiBase + "/bulk-download-pdf?order_ids=" + encodeURIComponent(orderIds) + "&shop_url=" + encodeURIComponent(shopUrl) + "&invoice_type=original&download_type=1";
+                break;
+            }
+            
+
+            setTimeout(function() {
+                waitWindow.location.href = downloadUrl;
+            }, 1500);
+        });
+    </script>
+<?php
+});
+add_action('admin_footer', function () {
+    $screen = get_current_screen();
+
+    if (!in_array($screen->id, ['edit-shop_order', 'woocommerce_page_wc-orders'])) {
+        return;
+    }
+?>
+    <script>
+        (function() {
+            const paramsToRemove = ['gst_download_trigger', 'order_ids'];
+
+            document.querySelectorAll('.tablenav-pages a, .pagination-links a').forEach(function(link) {
+                const url = new URL(link.href);
+
+                paramsToRemove.forEach(param => url.searchParams.delete(param));
+
+                let newUrl = url.pathname;
+                const q = url.searchParams.toString();
+                if (q.length) newUrl += '?' + q;
+
+                link.href = newUrl;
+            });
+            const currentUrl = new URL(window.location.href);
+            let changed = false;
+
+            paramsToRemove.forEach(param => {
+                if (currentUrl.searchParams.has(param)) {
+                    currentUrl.searchParams.delete(param);
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                let finalUrl = currentUrl.pathname;
+                const qs = currentUrl.searchParams.toString();
+                if (qs.length) finalUrl += '?' + qs;
+
+                window.history.replaceState({}, '', finalUrl);
+            }
+        })();
+    </script>
+<?php
+});

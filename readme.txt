@@ -1,10 +1,10 @@
 === WebPlanex: GST Invoice India ===
 Contributors: WebPlanex
-Version: 1.5
+Version: 1.6
 Tags: WooCommerce, GST, Invoice, Tax, India
 Requires at least: 6.2
 Tested up to: 6.9
-Stable tag: 1.5
+Stable tag: 1.6
 Requires PHP: 7.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -16,6 +16,8 @@ Automated Tax Compliance & Streamlined Billing for WooCommerce. Generate GST-com
 This plugin is designed exclusively for Indian merchants using WooCommerce, automating the generation of invoices that fully comply with India’s Goods and Services Tax (GST) regulations. By integrating with WooCommerce via REST API and webhooks, it dynamically pulls order details, product data, and customer information to create precise, audit-ready invoices with mandatory GST fields.
 
 If your store also sells globally and you need flexible invoicing for non-GST orders, you can pair this plugin with our global solution.
+
+With added support for **Delivery Notes**, **Shipping Labels**, and **Packaging Slips**, you can now manage documents for order fulfillment and logistics alongside GST-compliant invoices, all from one dashboard.
 
 Looking for flexible, worldwide invoicing? Check out the global [WooCommerce invoicing plugin by Webplanex](https://wordpress.org/plugins/webplanex-invoices/), which offers PDF customization for packing slips and supports multi-currency and multi-language invoices at 👉 [https://invoice.webplanex.com/woocommerce-pdf-invoices-packing-slips.html](https://invoice.webplanex.com/woocommerce-pdf-invoices-packing-slips.html)
 
@@ -51,7 +53,18 @@ Looking for flexible, worldwide invoicing? Check out the global [WooCommerce inv
 * **Invoice Customization**
   - Get 5 different invoice templates with customization options.
 
-&#9989; Tested OK with WooCommerce 10.3.6
+* **Shipping Labels**
+  - Create **Shipping Labels** directly from WooCommerce order pages.
+  - Include crucial shipping information such as customer address, tracking ID, and handling notes for faster fulfillment processing
+
+* **Delivery Note**
+  - Produce clear Delivery Notes for shipments that outline items dispatched without pricing or tax details,  perfect for logistics and courier partners.
+  - Customize delivery note layouts to match your branding.
+
+* **Packaging Slips**
+  - Generate Packaging Slips for warehouse and packaging teams containing order contents with quantities and SKU details — ideal for error-free packing.
+
+&#9989; Tested OK with WooCommerce 10.4.3
 &#9989; Tested OK up to PHP 8.2
 
 == Third Party Compatibility ==
@@ -106,6 +119,11 @@ Step 5: After installation, click “Activate” to activate the plugin.
 
 == Frequently Asked Questions ==
 
+= Can I use this plugin for global or international orders? =
+For global WooCommerce stores that need global invoice generation or multi-currency PDF invoices, Download WooCommerce invoicing plugin by WebPlanex which works seamlessly worldwide at [https://wordpress.org/plugins/webplanex-invoices/](https://wordpress.org/plugins/webplanex-invoices/)
+
+The GST plugin focuses only India’s GST compliance.
+
 = Can customers download their invoices? =
 Yes, customers can download invoices from their account order list page and from order notification emails.
 
@@ -153,10 +171,10 @@ In our app, a credit note is automatically generated when:
 - An order is canceled  
 - A refund is issued for a previously paid invoice
 
-= Can I use this plugin for global or international orders? =
-For global WooCommerce stores that need global invoice generation or multi-currency PDF invoices, Download WooCommerce invoicing plugin by WebPlanex which works seamlessly worldwide at [https://wordpress.org/plugins/webplanex-invoices/](https://wordpress.org/plugins/webplanex-invoices/)
+= Does Your Plugin Provide Customization for Shipping Labels, Delivery Notes, and Packing Slips? =
+**WebPlanex: GST Invoice India** provides flexible customization options for **Shipping Labels**, **Delivery Notes**, and **Packing Slips**, allowing you to align these documents with your business and fulfillment needs.
 
-The GST plugin focuses only India’s GST compliance.
+To ensure your shipping and fulfillment documents are clear, branded, and optimized for Indian eCommerce workflows, which helps reduce errors and improve operational efficiency.
 
 == Screenshots ==
 
@@ -169,6 +187,10 @@ The GST plugin focuses only India’s GST compliance.
 7. Invoice Templates
 
 == Changelog ==
+
+= 1.6 =
+* Added support to download Delivery Notes, Shipping Labels, and Packaging Slips directly from the WooCommerce Orders page.
+* Enabled the same download options on the plugin's order listing page for faster order processing.
 
 = 1.5 =
 * Added: Option to control when the “Download Invoice” button appears on the customer’s My Account page (Processing, Completed, or all order statuses).

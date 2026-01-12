@@ -62,6 +62,13 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             if ($emailenabled) {
                 add_action('woocommerce_email_after_order_table', array($this, 'add_invoice_button_to_email'), 10, 4);
             }
+            // Classic Orders
+            add_filter('manage_edit-shop_order_columns', [$this, 'webplanex_gst_add_invoice_label_column_orders']);
+            add_action('manage_shop_order_posts_custom_column', [$this, 'webplanex_gst_render_invoice_label_column_orders'], 10, 2);
+
+            // HPOS Orders
+            add_filter('manage_woocommerce_page_wc-orders_columns', [$this, 'webplanex_gst_add_invoice_lebale_column_orders_hpos']);
+            add_action('manage_woocommerce_page_wc-orders_custom_column', [$this, 'webplanex_gst_render_invoice_label_column_orders'], 10, 2);
         }
 
         /** Add CSS for UI */
@@ -220,19 +227,25 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             $gst_number = WC()->session->get('gst_number', '');
 
             echo '<div id="custom_checkout_field"><h3>' . __('Enter Details for B2B invoice', 'webplanex-gst') . '</h3>';
+            $b2benabledrequired = get_option('webplanex_gst_b2b_integration_required', 0);
+            if($b2benabledrequired){
+                $required = true;
+            }else{
+                $required = false;
+            }
 
             woocommerce_form_field('company_name', array(
                 'type'        => 'text',
                 'class'       => array('form-row-wide'),
                 'label'       => __('Company Name', 'webplanex-gst'),
-                'required'    => false,
+                'required'    => $required,
             ), $checkout->get_value('company_name') ?: $company_name);
 
             woocommerce_form_field('gst_number', array(
                 'type'        => 'text',
                 'class'       => array('form-row-wide'),
                 'label'       => __('GST Number', 'webplanex-gst'),
-                'required'    => false,
+                'required'    => $required,
             ), $checkout->get_value('gst_number') ?: $gst_number);
 
             echo '</div>';
@@ -241,8 +254,30 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
         /** Validate */
         public function validate_fields()
         {
-            if (!empty($_POST['gst_number']) && !preg_match('/^[0-9A-Z]{15}$/', $_POST['gst_number'])) {
-                wc_add_notice(__('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'), 'error');
+            $b2benabledrequired = get_option('webplanex_gst_b2b_integration_required', 0);
+            if($b2benabledrequired){
+                if ( empty($_POST['company_name']) && empty($_POST['gst_number'])) {
+                    wc_add_notice(
+                        __('<strong>Company Name</strong> and <strong>GST Number</strong> is a required field..', 'webplanex-gst'),
+                        'error'
+                    );
+                }elseif ( empty($_POST['company_name']) ) {
+                    wc_add_notice(
+                        __('<strong>Company Name</strong> is a required field..', 'webplanex-gst'),
+                        'error'
+                    );
+                }elseif ( empty($_POST['gst_number']) ) {
+                    wc_add_notice(
+                        __('<strong>GST Number</strong> is a required field..', 'webplanex-gst'),
+                        'error'
+                    );
+                }elseif (!empty($_POST['gst_number']) && !preg_match('/^[0-9A-Z]{15}$/', $_POST['gst_number'])) {
+                    wc_add_notice(__('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'), 'error');
+                }
+            }else{
+                if (!empty($_POST['gst_number']) && !preg_match('/^[0-9A-Z]{15}$/', $_POST['gst_number'])) {
+                    wc_add_notice(__('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'), 'error');
+                }
             }
         }
 
@@ -367,13 +402,53 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
 
             $encrypted_id = $this->encrypt_order_id($order_id);
             $invoice_url = $app_url . '/download-pdf?id=' . $encrypted_id . '&shop=' . $shop_url;
+            $shipping_url = $app_url . '/download-shippinglabel?shop=' . $shop_url . '&order_id=' . $encrypted_id;
+            $packing_url = $app_url . '/download-packinglabel?shop=' . $shop_url . '&order_id=' . $encrypted_id;
+            $delivery_url = $app_url . '/deliverynote-download?shop=' . $shop_url . '&order_id=' . $encrypted_id;
+
+            $logo_url = plugins_url('/webplanex-gst-invoice-india/assets/image/GST-Logo.png', dirname(__FILE__, 2));
+            $download = plugins_url("/webplanex-gst-invoice-india/assets/image/download.svg", dirname(__FILE__, 2));
+            $shipping = plugins_url("/webplanex-gst-invoice-india/assets/image/shipping_label.svg", dirname(__FILE__, 2));
+            $packing  = plugins_url("/webplanex-gst-invoice-india/assets/image/packing-label.svg", dirname(__FILE__, 2));
+            $delivery = plugins_url("/webplanex-gst-invoice-india/assets/image/delivery_note.svg", dirname(__FILE__, 2));
+            
             // Display Button
             if($order->status != "checkout-draft" && $order->status != "failed"){
-                echo '<div class="order_data_column" style="margin-top:10px;">
-                    <a href="' . $invoice_url . '" class="button button-primary" target="_blank">
-                        ' . __('Download GST Invoice', 'woocommerce') . '
-                    </a>
-                  </div>';
+                echo '<div style="display:inline-flex; justify-content:left; border:1px solid #ddd; padding:5px; border-radius:6px; margin-top:25px; background:#fff;">';
+
+                    echo '<div style="display:flex; align-items:center; margin-right:10px;">
+                            <img src="' . esc_url($logo_url) . '" alt="GST Logo" style="width:38px;">
+                        </div>';
+
+                    echo '<div style="margin-right:10px;width:44px;">
+                        <a href="' . esc_url($invoice_url) . '" class="button" target="_blank" title="Download Invoice" style="padding:8px 10px; font-size:12px; display:flex; align-items:center; justify-content:center; background-color:white;">
+                            <img src="' . $download . '" alt="Invoice Icon" style="width:35px; height:20px;">
+                        </a>
+                    </div>';
+                    if($order->get_shipping_address_1() && $order->status != 'cancelled' && $order->status != 'refunded' && $order->status != 'partially_refunded'){
+                        echo '<div style="margin-right:10px;width:44px;">
+                            <a href="' . esc_url($shipping_url) . '" class="button download-btn" target="_blank" title="Download Shipping Label"
+                                style="padding:8px 10px; font-size:12px; display:flex; align-items:center; justify-content:center; background-color:white;">
+                                <img src="' . $shipping . '" alt="Shipping Label" style="width:25px; height:20px;">
+                            </a>
+                        </div>';
+
+                        echo '<div style="margin-right:10px;width:44px;">
+                            <a href="' . esc_url($packing_url) . '" class="button download-btn" target="_blank" title="Download Packing Slip"
+                                style="padding:8px 10px; font-size:12px; display:flex; align-items:center; justify-content:center; background-color:white;">
+                                <img src="' . $packing . '" alt="Packing Label" style="width:25px; height:20px;">
+                            </a>
+                        </div>';
+
+                        echo '<div style="width:44px;">
+                            <a href="' . esc_url($delivery_url) . '" class="button download-btn" target="_blank" title="Download Delivery Note"
+                                style="padding:8px 10px; font-size:12px; display:flex; align-items:center; justify-content:center; background-color:white;">
+                                <img src="' . $delivery . '" alt="Delivery Label" style="width:25px; height:20px;">
+                            </a>
+                        </div>';
+                    }
+
+                echo '</div>';
             }
         }
 
@@ -393,6 +468,82 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
                         </a>
                     </p>';
             }
+        }
+        function webplanex_gst_add_invoice_label_column_orders($columns)
+        {
+            return $this->webplanex_gst_insert_invoice_column($columns);
+        }
+        function webplanex_gst_add_invoice_lebale_column_orders_hpos($columns)
+        {
+            return $this->webplanex_gst_insert_invoice_column($columns);
+        }
+        function webplanex_gst_insert_invoice_column($columns)
+        {
+            $new = [];
+
+            foreach ($columns as $key => $label) {
+
+                if ($key === 'order_total') {
+                    $logo_url = plugins_url('/webplanex-gst-invoice-india/assets/image/GST-Logo.png', dirname(__FILE__, 2));
+                    $new['wpi_order_label_actions'] = '<img src="' . esc_url($logo_url) . '" style="width:40px;">';
+                }
+
+                $new[$key] = $label;
+            }
+
+            return $new;
+        }
+        function webplanex_gst_render_invoice_label_column_orders($column, $order)
+        {
+            if ($column !== 'wpi_order_label_actions')
+            {
+                return;
+            }
+
+            if ($order instanceof WC_Order) {
+                $order_id = $order->get_id();
+            } else {
+                $order = wc_get_order((int) $order);
+                $order_id = $order->get_id();
+            }
+            if (!$order) {
+                return;
+            }
+            $app_url = WEBPLANEX_GST_APP_URL;
+            $shop_url = WEBPLANEX_GST_BASE_URL;
+            // Encrypt Order ID
+            $encrypted_id = $this->encrypt_order_id($order_id);
+
+            $invoice_url = $app_url . '/download-pdf?id=' . $encrypted_id . '&shop=' . $shop_url;
+            $shipping_url = $app_url . '/download-shippinglabel?shop=' . $shop_url . '&order_id=' . $encrypted_id;
+            $packing_url = $app_url . '/download-packinglabel?shop=' . $shop_url . '&order_id=' . $encrypted_id;
+            $delivery_url = $app_url . '/deliverynote-download?shop=' . $shop_url . '&order_id=' . $encrypted_id;
+
+            $download = plugins_url("/webplanex-gst-invoice-india/assets/image/download.svg", dirname(__FILE__, 2));
+            $shipping = plugins_url("/webplanex-gst-invoice-india/assets/image/shipping_label.svg", dirname(__FILE__, 2));
+            $packing  = plugins_url("/webplanex-gst-invoice-india/assets/image/packing-label.svg", dirname(__FILE__, 2));
+            $delivery = plugins_url("/webplanex-gst-invoice-india/assets/image/delivery_note.svg", dirname(__FILE__, 2));
+            
+            echo '
+            <div class="wpi-action-buttons">
+                
+                <a href="' . esc_url($invoice_url) . '" target="_blank" title="Download Invoice" class="wpi-btn">
+                    <img src="' . $download . '" alt="Invoice Icon">
+                </a>';        
+                if($order->get_shipping_address_1() && $order->status != 'cancelled' && $order->status != 'refunded' && $order->status != 'partially_refunded'){
+                echo '<a href="' . esc_url($shipping_url) . '" target="_blank" title="Download Shipping Label" class="wpi-btn download-btn">
+                    <img src="' . $shipping . '" alt="Shipping Label">
+                </a>
+
+                <a href="' . esc_url($packing_url) . '" target="_blank" title="Download Packing Slip" class="wpi-btn download-btn">
+                    <img src="' . $packing  . '" alt="Packing Label">
+                </a>
+
+                <a href="' . esc_url($delivery_url) . '" target="_blank" title="Download Delivery Note" class="wpi-btn download-btn">
+                    <img src="' . $delivery . '" alt="Delivery Label">
+                </a>';
+            }
+            echo '</div>';
         }
     }
 
