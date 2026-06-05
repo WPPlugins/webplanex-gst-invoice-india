@@ -36,11 +36,11 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
                         'sanitize_callback' => 'sanitize_text_field',
                     ));
                 }
-                add_action('woocommerce_init', array($this, 'add_block_checkout_fields'));
+                //add_action('woocommerce_init', array($this, 'add_block_checkout_fields'));
                 // Classic checkout fields
                 add_action('woocommerce_after_order_notes', array($this, 'add_checkout_fields'));
                 add_action('woocommerce_checkout_process', array($this, 'validate_fields'));
-                add_action('woocommerce_checkout_update_order_meta', array($this, 'save_fields'));
+                add_action('woocommerce_checkout_create_order', array($this, 'save_fields'), 20, 2);
                 add_action('woocommerce_admin_order_data_after_billing_address', array($this, 'display_in_admin'), 10, 1);
                 // REST API
                 add_filter('woocommerce_rest_prepare_shop_order_object', array($this, 'add_rest_data'), 10, 3);
@@ -99,6 +99,9 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
         /** Checkout page fields */
         public function add_block_checkout_fields()
         {
+            if (!function_exists('woocommerce_register_additional_checkout_field')) {
+                return;
+            }
             // Company Name field
             woocommerce_register_additional_checkout_field(array(
                 'id'       => 'webplanex-gst/company_name',
@@ -282,23 +285,28 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
         }
 
         /** Save order meta + update session */
-        public function save_fields($order_id)
+        public function save_fields($order, $data)
         {
             if (!empty($_POST['company_name'])) {
-                update_post_meta($order_id, '_company_name', sanitize_text_field($_POST['company_name']));
-                WC()->session->set('company_name', sanitize_text_field($_POST['company_name']));
+                $order->update_meta_data(
+                    '_company_name',
+                    sanitize_text_field($_POST['company_name'])
+                );
             }
+
             if (!empty($_POST['gst_number'])) {
-                update_post_meta($order_id, '_gst_number', sanitize_text_field($_POST['gst_number']));
-                WC()->session->set('gst_number', sanitize_text_field($_POST['gst_number']));
+                $order->update_meta_data(
+                    '_gst_number',
+                    sanitize_text_field($_POST['gst_number'])
+                );
             }
         }
 
         /** Admin order page */
         public function display_in_admin($order)
         {
-            echo '<p><strong>' . __('Company Name', 'webplanex-gst') . ':</strong> ' . esc_html(get_post_meta($order->get_id(), '_company_name', true)) . '</p>';
-            echo '<p><strong>' . __('GST Number', 'webplanex-gst') . ':</strong> ' . esc_html(get_post_meta($order->get_id(), '_gst_number', true)) . '</p>';
+            echo '<p><strong>' . __('Company Name', 'webplanex-gst') . ':</strong> ' . esc_html($order->get_meta('_company_name', true)) . '</p>';
+            echo '<p><strong>' . __('GST Number', 'webplanex-gst') . ':</strong> ' . esc_html($order->get_meta('_gst_number', true)) . '</p>';
         }
 
         /** AJAX save */
@@ -323,19 +331,17 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
         }
 
         /** Add fields to WooCommerce REST API response */
-        public function add_rest_data($response, $object, $request)
+        public function add_rest_data($response, $order, $request)
         {
-            // Try block checkout meta keys first
-            $block_gst = $object->get_meta('_wc_other/webplanex-gst/gst_number');
-            $block_company = $object->get_meta('_wc_other/webplanex-gst/company_name');
+            $data = $response->get_data();
 
-            // Fallback to classic checkout meta keys
-            $classic_gst = get_post_meta($object->get_id(), '_gst_number', true);
-            $classic_company = get_post_meta($object->get_id(), '_company_name', true);
+            $data['gst_number'] =
+                $order->get_meta('_gst_number', true);
 
-            // Use block values if available, otherwise use classic values
-            $response->data['gst_number'] = $block_gst ? $block_gst : $classic_gst;
-            $response->data['company_name'] = $block_company ? $block_company : $classic_company;
+            $data['company_name'] =
+                $order->get_meta('_company_name', true);
+
+            $response->set_data($data);
 
             return $response;
         }

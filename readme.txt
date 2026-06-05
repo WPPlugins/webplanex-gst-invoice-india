@@ -1,10 +1,10 @@
 === WebPlanex: GST Invoice India ===
 Contributors: WebPlanex
-Version: 1.6
+Version: 1.7
 Tags: WooCommerce, GST, Invoice, Tax, India
 Requires at least: 6.2
-Tested up to: 6.9
-Stable tag: 1.6
+Tested up to: 7.0
+Stable tag: 1.7
 Requires PHP: 7.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -105,7 +105,7 @@ This plugin integrates with external services to deliver core functionality. By 
 = Minimum Requirements =
 
 * PHP 7.3 or higher is recommended
-* WordPress 6.2 or higher is recommended
+* WordPress 7.0 or higher is recommended
 
 = Steps to install the plugin =
 
@@ -187,6 +187,8 @@ To ensure your shipping and fulfillment documents are clear, branded, and optimi
 7. Invoice Templates
 
 == Changelog ==
+= 1.7 =
+* features update.
 
 = 1.6 =
 * Added support to download Delivery Notes, Shipping Labels, and Packaging Slips directly from the WooCommerce Orders page.
