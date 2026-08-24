@@ -4,7 +4,7 @@
  * Requires Plugins: woocommerce
  * Plugin URI: https://gst.webplanex.com/woocommerce/
  * Description: Download GST-ready invoices. Get useful sales reports with all necessary data for orders, credit notes, and offline orders.
- * Version: 1.7
+ * Version: 1.8
  * Author: WebPlanex
  * Author URI: https://www.webplanex.com
  * License: GPLv2 or later
@@ -38,7 +38,7 @@ function webplanex_gst_callback_for_setting_up_scripts()
         'webplanex-gst-custom-style',
         plugin_dir_url(__FILE__) . 'assets/css/custom-style.css', // Correct path CSS file
         array(),
-        '1.7',
+        '1.8',
         'all'
     );
     // Enqueue the custom style
@@ -65,10 +65,12 @@ function webplanex_gst_check_woocommerce_and_store_country_on_activation()
 
         $woocommerce_url = admin_url('plugin-install.php?tab=search&s=woocommerce');
         wp_die(
-            /* translators: %s: search term */
             wp_kses_post(
-                __('Error: WooCommerce is either not installed or not activated. Please install and activate WooCommerce to use this plugin. %s', 'webplanex-gst-invoice-india'),
-                '<a href="' . esc_url($woocommerce_url) . '">' . __('Click here to install WooCommerce', 'webplanex-gst-invoice-india') . '</a>'
+                sprintf(
+                    /* translators: %s: link to install WooCommerce */
+                    __('Error: WooCommerce is either not installed or not activated. Please install and activate WooCommerce to use this plugin. %s', 'webplanex-gst-invoice-india'),
+                    '<a href="' . esc_url($woocommerce_url) . '">' . __('Click here to install WooCommerce', 'webplanex-gst-invoice-india') . '</a>'
+                )
             )
         );
     }
@@ -391,26 +393,26 @@ add_action('admin_notices', function () {
                                     <button type="button" class="notice-dismiss webplanex-gst-dismiss"
                                         data-notice="<?php echo esc_attr($key); ?>"
                                         style="background: none; border: none; cursor: pointer; padding: 0; margin: 0; position: relative;">
-                                        <span class="screen-reader-text"><?php _e('Dismiss this notice.', 'webplanex-gst'); ?></span>
+                                        <span class="screen-reader-text">Dismiss this notice.</span>
                                     </button>
                                     <div class="webplanex-gst-dismiss-options"
                                         data-notice="<?php echo esc_attr($key); ?>"
                                         style="display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #ddd; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; min-width: 150px; margin-top: 5px;">
                                         <div style="padding: 8px 12px; border-bottom: 1px solid #eee; font-size: 12px; color: #666; font-weight: 500;">
-                                            <?php _e('Dismiss for:', 'webplanex-gst'); ?>
+                                            Dismiss for:
                                         </div>
                                         <div style="padding: 4px 0;">
                                             <button type="button" class="webplanex-dismiss-option" data-days="1" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; cursor: pointer; font-size: 13px; color: #333;">
-                                                <?php _e('1 Day', 'webplanex-gst'); ?>
+                                                1 Day
                                             </button>
                                             <button type="button" class="webplanex-dismiss-option" data-days="7" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; cursor: pointer; font-size: 13px; color: #333;">
-                                                <?php _e('1 Week', 'webplanex-gst'); ?>
+                                                1 Week
                                             </button>
                                             <button type="button" class="webplanex-dismiss-option" data-days="30" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; cursor: pointer; font-size: 13px; color: #333;">
-                                                <?php _e('1 Month', 'webplanex-gst'); ?>
+                                                1 Month
                                             </button>
                                             <button type="button" class="webplanex-dismiss-option" data-days="0" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; cursor: pointer; font-size: 13px; color: #333; border-top: 1px solid #eee;">
-                                                <?php _e('Don\'t show again', 'webplanex-gst'); ?>
+                                                Don\'t show again
                                             </button>
                                         </div>
                                     </div>
@@ -498,7 +500,7 @@ add_action('admin_notices', function () {
                                 action: 'webplanex_gst_dismiss_notice',
                                 days: days,
                                 notice_type: noticeType,
-                                nonce: '<?php echo wp_create_nonce('webplanex_gst_dismiss_nonce'); ?>'
+                                nonce: wp_create_nonce('webplanex_gst_dismiss_nonce')
                             },
                             success: function(response) {
                                 if (response.success) {
@@ -586,14 +588,14 @@ function webplanex_gst_feedback_scripts()
             <div class="deactivate-webplanex-gst-feedback-modal-header">
                 <h3><?php echo esc_html("We're Sorry to See You Go"); ?></h3>
                 <button type="button" class="deactivate-webplanex-gst-feedback-modal-close"></button>
-                <h4 class="deactivate-webplanex-gst-feedback-caption"><?php echo esc_html("Your feedback helps us improve. Would you mind telling us why you're deactivating WebPlanex: GST Invoice India?"); ?></h4>
+                <h4 class="deactivate-webplanex-gst-feedback-caption">Your feedback helps us improve. Would you mind telling us why you're deactivating WebPlanex: GST Invoice India?</h4>
             </div>
             <div class="deactivate-webplanex-gst-feedback-modal-body">
                 <div class="webplanex-gst-feedback-checkbox-group gst-feedback-form-group">
                     <?php foreach ($reasons as $key => $reason) { ?>
                         <div class="gst-webplanex-form-item">
-                            <input class="gst-feedback-input-checkbox" id="gst_wpn_reason_<?php echo $key; ?>" type="checkbox" value="<?php echo $reason; ?>" name="feedback[]" />
-                            <label class="gst-webplanex-feedback-label" for="gst_wpn_reason_<?php echo $key; ?>"><?php echo $reason; ?></label>
+                            <input class="gst-feedback-input-checkbox" id="gst_wpn_reason_<?php echo esc_attr($key); ?>" type="checkbox" value="<?php echo esc_html($reason); ?>" name="feedback[]" />
+                            <label class="gst-webplanex-feedback-label" for="gst_wpn_reason_<?php echo esc_attr($key); ?>"><?php echo esc_html($reason); ?></label>
                         </div>
                     <?php } ?>
                     <div class="gst-webplanex-form-item">
@@ -843,7 +845,7 @@ function gst_bulk_download_notice()
         return;
     }
         $count = intval($_GET['gst_bulk_download_done']);
-        echo '<div class="notice notice-success is-dismissible"><p><strong>' . $count . ' orders processed for Bulk Download.</strong></p></div>';
+        echo '<div class="notice notice-success is-dismissible"><p><strong>' . absint($count) . ' orders processed for Bulk Download.</strong></p></div>';
 }
 add_action('admin_footer', function () {
     if (!isset($_GET['gst_download_trigger']) || empty($_GET['order_ids'])) {

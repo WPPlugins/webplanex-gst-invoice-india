@@ -15,21 +15,21 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
                 if (function_exists('woocommerce_register_additional_checkout_field')) {
                     woocommerce_register_additional_checkout_field(array(
                         'id'       => 'webplanex-gst/gst_number',
-                        'label'    => __('GST Number', 'webplanex-gst'),
+                        'label'    => __('GST Number', 'webplanex-gst-invoice-india'),
                         'location' => 'order',
                         'type'     => 'text',
                         'required' => false,
                         'sanitize_callback' => 'sanitize_text_field',
                         'validate_callback' => function ($value) {
                             if (!empty($value) && !preg_match('/^[0-9A-Z]{15}$/', $value)) {
-                                return new WP_Error('invalid_gst_number', __('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'));
+                                return new WP_Error('invalid_gst_number', __('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst-invoice-india'));
                             }
                             return true;
                         },
                     ));
                     woocommerce_register_additional_checkout_field(array(
                         'id'       => 'webplanex-gst/company_name',
-                        'label'    => __('Company Name', 'webplanex-gst'),
+                        'label'    => __('Company Name', 'webplanex-gst-invoice-india'),
                         'location' => 'order',
                         'type'     => 'text',
                         'required' => false,
@@ -105,7 +105,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             // Company Name field
             woocommerce_register_additional_checkout_field(array(
                 'id'       => 'webplanex-gst/company_name',
-                'label'    => __('Company Name', 'webplanex-gst'),
+                'label'    => __('Company Name', 'webplanex-gst-invoice-india'),
                 'location' => 'order',
                 'type'     => 'text',
                 'required' => false,
@@ -117,7 +117,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             // GST Number field
             woocommerce_register_additional_checkout_field(array(
                 'id'       => 'webplanex-gst/gst_number',
-                'label'    => __('GST Number', 'webplanex-gst'),
+                'label'    => __('GST Number', 'webplanex-gst-invoice-india'),
                 'location' => 'order', // 'order', 'contact', or 'address'
                 'type'     => 'text',
                 'required' => false,
@@ -126,7 +126,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
                 },
                 'validate_callback' => function ($value) {
                     if (! empty($value) && ! preg_match('/^[0-9A-Z]{15}$/', $value)) {
-                        return new WP_Error('invalid_gst_number', __('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'));
+                        return new WP_Error('invalid_gst_number', __('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst-invoice-india'));
                     }
                     return true;
                 },
@@ -140,20 +140,20 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             $gst_number = WC()->session->get('gst_number', '');
 ?>
             <div class="custom-cart-fields">
-                <h3><?php esc_html_e('Enter Details for B2B invoice', 'webplanex-gst'); ?></h3>
+                <h3><?php esc_html_e('Enter Details for B2B invoice', 'webplanex-gst-invoice-india'); ?></h3>
                 <p>
-                    <label><?php esc_html_e('Company Name', 'webplanex-gst'); ?></label>
+                    <label><?php esc_html_e('Company Name', 'webplanex-gst-invoice-india'); ?></label>
                     <input type="text" name="company_name" id="company_name" value="<?php echo esc_attr($company_name); ?>" />
                 </p>
                 <p>
-                    <label><?php esc_html_e('GST Number', 'webplanex-gst'); ?></label>
+                    <label><?php esc_html_e('GST Number', 'webplanex-gst-invoice-india'); ?></label>
                     <input type="text" name="gst_number" id="gst_number" value="<?php echo esc_attr($gst_number); ?>" />
                 </p>
             </div>
             <script>
                 jQuery(function($) {
                     $('body').on('change', '#company_name, #gst_number', function() {
-                        $.post('<?php echo admin_url('admin-ajax.php'); ?>', {
+                        $.post('<?php echo esc_js(admin_url('admin-ajax.php')); ?>', {
                             action: 'save_custom_cart_fields',
                             company_name: $('#company_name').val(),
                             gst_number: $('#gst_number').val()
@@ -173,16 +173,16 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
                         if ($('.custom-mini-cart-fields').length === 0 && $('.wc-block-mini-cart__items').length) {
                             $('.wc-block-mini-cart__items').after(`
                             <div class="custom-mini-cart-fields">
-                                <h3>Enter Details for B2B invoice</h3>
-                                <p><input type="text" id="mini_company_name" placeholder="Company Name"></p>
-                                <p><input type="text" id="mini_gst_number" placeholder="GST Number"></p>
-                                <button id="save-mini-cart-fields">Save Details</button>
-                                <div id="mini-cart-message">Details saved!</div>
+                                <h3><?php echo esc_html__('Enter Details for B2B invoice', 'webplanex-gst-invoice-india'); ?></h3>
+                                <p><input type="text" id="mini_company_name" placeholder="<?php echo esc_attr__('Company Name', 'webplanex-gst-invoice-india'); ?>"></p>
+                                <p><input type="text" id="mini_gst_number" placeholder="<?php echo esc_attr__('GST Number', 'webplanex-gst-invoice-india'); ?>"></p>
+                                <button id="save-mini-cart-fields"><?php echo esc_html__('Save Details', 'webplanex-gst-invoice-india'); ?></button>
+                                <div id="mini-cart-message"><?php echo esc_html__('Details saved!', 'webplanex-gst-invoice-india'); ?></div>
                             </div>
                         `);
 
                             // Fetch session values
-                            $.post('<?php echo admin_url('admin-ajax.php'); ?>', {
+                            $.post('<?php echo esc_js(admin_url('admin-ajax.php')); ?>', {
                                 action: 'get_custom_cart_fields'
                             }, function(res) {
                                 if (res.success) {
@@ -194,7 +194,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
                             // Save details
                             $(document).on('click', '#save-mini-cart-fields', function(e) {
                                 e.preventDefault();
-                                $.post('<?php echo admin_url('admin-ajax.php'); ?>', {
+                                $.post('<?php echo esc_js(admin_url('admin-ajax.php')); ?>', {
                                     action: 'save_custom_cart_fields',
                                     company_name: $('#mini_company_name').val(),
                                     gst_number: $('#mini_gst_number').val()
@@ -229,7 +229,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             $company_name = WC()->session->get('company_name', '');
             $gst_number = WC()->session->get('gst_number', '');
 
-            echo '<div id="custom_checkout_field"><h3>' . __('Enter Details for B2B invoice', 'webplanex-gst') . '</h3>';
+            echo '<div id="custom_checkout_field"><h3>' . esc_html__('Enter Details for B2B invoice', 'webplanex-gst-invoice-india') . '</h3>';
             $b2benabledrequired = get_option('webplanex_gst_b2b_integration_required', 0);
             if($b2benabledrequired){
                 $required = true;
@@ -240,14 +240,14 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             woocommerce_form_field('company_name', array(
                 'type'        => 'text',
                 'class'       => array('form-row-wide'),
-                'label'       => __('Company Name', 'webplanex-gst'),
+                'label'       => __('Company Name', 'webplanex-gst-invoice-india'),
                 'required'    => $required,
             ), $checkout->get_value('company_name') ?: $company_name);
 
             woocommerce_form_field('gst_number', array(
                 'type'        => 'text',
                 'class'       => array('form-row-wide'),
-                'label'       => __('GST Number', 'webplanex-gst'),
+                'label'       => __('GST Number', 'webplanex-gst-invoice-india'),
                 'required'    => $required,
             ), $checkout->get_value('gst_number') ?: $gst_number);
 
@@ -261,25 +261,25 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             if($b2benabledrequired){
                 if ( empty($_POST['company_name']) && empty($_POST['gst_number'])) {
                     wc_add_notice(
-                        __('<strong>Company Name</strong> and <strong>GST Number</strong> is a required field..', 'webplanex-gst'),
+                        __('<strong>Company Name</strong> and <strong>GST Number</strong> is a required field..', 'webplanex-gst-invoice-india'),
                         'error'
                     );
                 }elseif ( empty($_POST['company_name']) ) {
                     wc_add_notice(
-                        __('<strong>Company Name</strong> is a required field..', 'webplanex-gst'),
+                        __('<strong>Company Name</strong> is a required field..', 'webplanex-gst-invoice-india'),
                         'error'
                     );
                 }elseif ( empty($_POST['gst_number']) ) {
                     wc_add_notice(
-                        __('<strong>GST Number</strong> is a required field..', 'webplanex-gst'),
+                        __('<strong>GST Number</strong> is a required field..', 'webplanex-gst-invoice-india'),
                         'error'
                     );
                 }elseif (!empty($_POST['gst_number']) && !preg_match('/^[0-9A-Z]{15}$/', $_POST['gst_number'])) {
-                    wc_add_notice(__('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'), 'error');
+                    wc_add_notice(__('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst-invoice-india'), 'error');
                 }
             }else{
                 if (!empty($_POST['gst_number']) && !preg_match('/^[0-9A-Z]{15}$/', $_POST['gst_number'])) {
-                    wc_add_notice(__('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst'), 'error');
+                    wc_add_notice(__('Please enter a valid GST Number (15 characters, A-Z, 0-9).', 'webplanex-gst-invoice-india'), 'error');
                 }
             }
         }
@@ -305,8 +305,8 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
         /** Admin order page */
         public function display_in_admin($order)
         {
-            echo '<p><strong>' . __('Company Name', 'webplanex-gst') . ':</strong> ' . esc_html($order->get_meta('_company_name', true)) . '</p>';
-            echo '<p><strong>' . __('GST Number', 'webplanex-gst') . ':</strong> ' . esc_html($order->get_meta('_gst_number', true)) . '</p>';
+            echo '<p><strong>Company Name:</strong> ' . esc_html($order->get_meta('_company_name', true)) . '</p>';
+            echo '<p><strong>GST Number:</strong> ' . esc_html($order->get_meta('_gst_number', true)) . '</p>';
         }
 
         /** AJAX save */
@@ -359,7 +359,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             foreach ($columns as $key => $column) {
                 $new_columns[$key] = $column;
                 if ($key === 'order-actions') {
-                    $new_columns['invoice_download'] = __('Invoice', 'woocommerce');
+                    $new_columns['invoice_download'] = __('Invoice', 'webplanex-gst-invoice-india');
                 }
             }
             return $new_columns;
@@ -378,14 +378,11 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             $accountpageenabled = get_option('webplanex_gst_invoice_btn_account_page_integration', 0);
             if($order->status != "checkout-draft" && $order->status != "failed" && $accountpageenabled){
                 if($statusenabled == 1 && $order->status == "processing"){
-                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button" style="margin-left:5px;">'
-                        . __('Download GST Invoice', 'woocommerce') . '</a>';
+                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button" style="margin-left:5px;">Download GST Invoice</a>';
                 }elseif($statusenabled == 2 && $order->status == "completed"){
-                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button" style="margin-left:5px;">'
-                        . __('Download GST Invoice', 'woocommerce') . '</a>';
+                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button" style="margin-left:5px;">Download GST Invoice</a>';
                 }elseif($statusenabled == 0) {
-                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button ' . $statusenabled . '" style="margin-left:5px;">'
-                        . __('Download GST Invoice', 'woocommerce') . '</a>';
+                    echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button ' . esc_attr($statusenabled) . '" style="margin-left:5px;">Download GST Invoice</a>';
                 }
             }
         }
@@ -428,28 +425,28 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
 
                     echo '<div style="margin-right:10px;width:44px;">
                         <a href="' . esc_url($invoice_url) . '" class="button" target="_blank" title="Download Invoice" style="padding:8px 10px; font-size:12px; display:flex; align-items:center; justify-content:center; background-color:white;">
-                            <img src="' . $download . '" alt="Invoice Icon" style="width:35px; height:20px;">
+                            <img src="' . esc_url($download) . '" alt="Invoice Icon" style="width:35px; height:20px;">
                         </a>
                     </div>';
                     if($order->get_shipping_address_1() && $order->status != 'cancelled' && $order->status != 'refunded' && $order->status != 'partially_refunded'){
                         echo '<div style="margin-right:10px;width:44px;">
                             <a href="' . esc_url($shipping_url) . '" class="button download-btn" target="_blank" title="Download Shipping Label"
                                 style="padding:8px 10px; font-size:12px; display:flex; align-items:center; justify-content:center; background-color:white;">
-                                <img src="' . $shipping . '" alt="Shipping Label" style="width:25px; height:20px;">
+                                <img src="' . esc_url($shipping) . '" alt="Shipping Label" style="width:25px; height:20px;">
                             </a>
                         </div>';
 
                         echo '<div style="margin-right:10px;width:44px;">
                             <a href="' . esc_url($packing_url) . '" class="button download-btn" target="_blank" title="Download Packing Slip"
                                 style="padding:8px 10px; font-size:12px; display:flex; align-items:center; justify-content:center; background-color:white;">
-                                <img src="' . $packing . '" alt="Packing Label" style="width:25px; height:20px;">
+                                <img src="' . esc_url($packing) . '" alt="Packing Label" style="width:25px; height:20px;">
                             </a>
                         </div>';
 
                         echo '<div style="width:44px;">
                             <a href="' . esc_url($delivery_url) . '" class="button download-btn" target="_blank" title="Download Delivery Note"
                                 style="padding:8px 10px; font-size:12px; display:flex; align-items:center; justify-content:center; background-color:white;">
-                                <img src="' . $delivery . '" alt="Delivery Label" style="width:25px; height:20px;">
+                                <img src="' . esc_url($delivery) . '" alt="Delivery Label" style="width:25px; height:20px;">
                             </a>
                         </div>';
                     }
@@ -470,7 +467,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             if($order->status != "checkout-draft" && $order->status != "failed"){
                 echo '<p style="margin:20px 0;">
                         <a href="' . esc_url($invoice_url) . '" style="background:#96588a;color:#fff;padding:12px 24px;text-decoration:none;border-radius:3px;font-weight:bold;">
-                            ' . __('Download GST Invoice', 'woocommerce') . '
+                            Download GST Invoice
                         </a>
                     </p>';
             }
@@ -534,19 +531,19 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             <div class="wpi-action-buttons">
                 
                 <a href="' . esc_url($invoice_url) . '" target="_blank" title="Download Invoice" class="wpi-btn">
-                    <img src="' . $download . '" alt="Invoice Icon">
+                    <img src="' . esc_url($download) . '" alt="Invoice Icon">
                 </a>';        
                 if($order->get_shipping_address_1() && $order->status != 'cancelled' && $order->status != 'refunded' && $order->status != 'partially_refunded'){
                 echo '<a href="' . esc_url($shipping_url) . '" target="_blank" title="Download Shipping Label" class="wpi-btn download-btn">
-                    <img src="' . $shipping . '" alt="Shipping Label">
+                    <img src="' . esc_url($shipping) . '" alt="Shipping Label">
                 </a>
 
-                <a href="' . esc_url($packing_url) . '" target="_blank" title="Download Packing Slip" class="wpi-btn download-btn">
-                    <img src="' . $packing  . '" alt="Packing Label">
+                <a href="' . esc_url($packing_url) . '" target="_blank" title="Download Packing Slip>" class="wpi-btn download-btn">
+                    <img src="' . esc_url($packing) . '" alt="Packing Label">
                 </a>
 
                 <a href="' . esc_url($delivery_url) . '" target="_blank" title="Download Delivery Note" class="wpi-btn download-btn">
-                    <img src="' . $delivery . '" alt="Delivery Label">
+                    <img src="' . esc_url($delivery) . '" alt="Delivery Label">
                 </a>';
             }
             echo '</div>';

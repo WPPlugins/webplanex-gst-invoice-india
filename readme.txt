@@ -1,13 +1,13 @@
 === WebPlanex: GST Invoice India ===
 Contributors: WebPlanex
-Version: 1.7
+Version: 1.8
 Tags: WooCommerce, GST, Invoice, Tax, India
 Requires at least: 6.2
-Tested up to: 7.0
-Stable tag: 1.7
+Tested up to: 7.1
+Stable tag: 1.8
 Requires PHP: 7.3
-License: GPLv3
-License URI: http://www.gnu.org/licenses/gpl-3.0.html
+License: GPLv2
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 Automated Tax Compliance & Streamlined Billing for WooCommerce. Generate GST-compliant invoices effortlessly and stay 100% compliant.
 
@@ -64,7 +64,7 @@ Looking for flexible, worldwide invoicing? Check out the global [WooCommerce inv
 * **Packaging Slips**
   - Generate Packaging Slips for warehouse and packaging teams containing order contents with quantities and SKU details — ideal for error-free packing.
 
-&#9989; Tested OK with WooCommerce 10.4.3
+&#9989; Tested OK with WooCommerce 11.0.1
 &#9989; Tested OK up to PHP 8.2
 
 == Third Party Compatibility ==
@@ -187,6 +187,9 @@ To ensure your shipping and fulfillment documents are clear, branded, and optimi
 7. Invoice Templates
 
 == Changelog ==
+= 1.8 =
+Update plugin compatibility for WordPress 7.1
+
 = 1.7 =
 * features update.
 
