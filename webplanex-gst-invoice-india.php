@@ -4,7 +4,7 @@
  * Requires Plugins: woocommerce
  * Plugin URI: https://gst.webplanex.com/woocommerce/
  * Description: Download GST-ready invoices. Get useful sales reports with all necessary data for orders, credit notes, and offline orders.
- * Version: 1.8
+ * Version: 1.9
  * Author: WebPlanex
  * Author URI: https://www.webplanex.com
  * License: GPLv2 or later
@@ -38,7 +38,7 @@ function webplanex_gst_callback_for_setting_up_scripts()
         'webplanex-gst-custom-style',
         plugin_dir_url(__FILE__) . 'assets/css/custom-style.css', // Correct path CSS file
         array(),
-        '1.8',
+        '1.9',
         'all'
     );
     // Enqueue the custom style
@@ -122,16 +122,6 @@ add_action('admin_menu', 'webplanex_gst_remove_gst_plugin_menu', 99);
 // wp_verify_nonce() can handle raw input
 // wp_verify_nonce() is resilient, the linter expects explicit sanitization steps for every raw input
 //&& isset($_POST['_wpnonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'webplanex_gst_app_submit_form')
-if (isset($_POST['webplanex_gst_authenticate'])) {
-    $auth = new WebPlanexGSTHttpClient();
-    $response = $auth->request("verify-api-token");
-
-    if (!empty($response) && isset($response->authUrl)) {
-        // wp_redirect($response->authUrl);
-        wp_redirect(esc_url_raw($response->authUrl));
-        exit;
-    }
-}
 
 //Plugin Activation Redirect HomePage
 function webplanex_gst_gstplugin_activation_redirect($plugin)

@@ -34,11 +34,6 @@ if (! class_exists('WebPlanexGSTAdminMenu')) {
          */
         public function render_admin_page()
         {
-            // Capability check
-            // if ( ! current_user_can( 'manage_options' ) ) {
-            //     wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'webplanex-gst-invoice-india' ) );
-            // }
-            //require_once plugin_dir_path( __FILE__ ) . 'views/dashboard.php';
             //  Open app in embedded screen 
             $auth = new WebPlanexGSTHttpClient();
             $params = [];
@@ -47,8 +42,6 @@ if (! class_exists('WebPlanexGSTAdminMenu')) {
             }
             $response = $auth->request("verify-api-token", $params);
             if (!empty($response) && isset($response->authUrl)) {
-                // wp_redirect(esc_url_raw($response->authUrl));
-                // exit;
                 $iframe_url = esc_url_raw($response->authUrl);
                 require_once plugin_dir_path( __FILE__ ) . '../views/dashboard.php';
             }

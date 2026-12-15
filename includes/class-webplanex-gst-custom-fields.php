@@ -64,7 +64,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             }
             // Classic Orders
             add_filter('manage_edit-shop_order_columns', [$this, 'webplanex_gst_add_invoice_label_column_orders']);
-            add_action('manage_shop_order_posts_custom_column', [$this, 'webplanex_gst_render_invoice_label_column_orders'], 10, 2);
+            add_action('manage_shop_order_posts_custom_column', [$this, 'webplanex_gst_render_invoice_label_column_orders'], 10, 2);        
 
             // HPOS Orders
             add_filter('manage_woocommerce_page_wc-orders_columns', [$this, 'webplanex_gst_add_invoice_lebale_column_orders_hpos']);
@@ -364,6 +364,16 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             }
             return $new_columns;
         }
+        public function encrypt_order_id($order_id)
+        {
+            $secret_key = sanitize_text_field(get_option('webplanex_gst_shop_secret'));
+            $method     = 'AES-256-CBC';
+            $iv         = substr(hash('sha256', $secret_key), 0, 16);
+
+            $encrypted = openssl_encrypt($order_id, $method, $secret_key, 0, $iv);
+
+            return urlencode(base64_encode($encrypted));
+        }
 
         public function add_invoice_download_button($order)
         {
@@ -385,15 +395,6 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
                     echo '<a href="' . esc_url($invoice_url) . '" class="woocommerce-button wp-element-button button ' . esc_attr($statusenabled) . '" style="margin-left:5px;">Download GST Invoice</a>';
                 }
             }
-        }
-
-        public function encrypt_order_id($order_id)
-        {
-            $secret_key = 'Njqp1Wt83p3F2FzIj12Bf8uIUFXihQJ1DvqsTPbZuZ8hIbMjnv';
-            $method = 'AES-256-CBC';
-            $iv = substr(hash('sha256', $secret_key), 0, 16);
-            $encrypted = openssl_encrypt($order_id, $method, $secret_key, 0, $iv);
-            return urlencode(base64_encode($encrypted));
         }
 
         public function add_invoice_button_admin_single($order)
@@ -514,6 +515,7 @@ if (!class_exists('WebPlanexGSTCustomFields')) {
             }
             $app_url = WEBPLANEX_GST_APP_URL;
             $shop_url = WEBPLANEX_GST_BASE_URL;
+            // Encrypt Order ID
             // Encrypt Order ID
             $encrypted_id = $this->encrypt_order_id($order_id);
 
