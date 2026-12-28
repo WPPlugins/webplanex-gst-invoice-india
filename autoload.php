@@ -11,3 +11,4 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-webplanex-gst-invoice
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-webplanex-gst-admin-menu.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-webplanex-gst-integration.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-webplanex-gst-custom-fields.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-webplanex-gst-shipping-rates.php';

@@ -1,10 +1,10 @@
 === WebPlanex: GST Invoice India ===
 Contributors: WebPlanex
-Version: 1.9
+Version: 2.0
 Tags: WooCommerce, GST, Invoice, Tax, India
 Requires at least: 6.2
-Tested up to: 7.1
-Stable tag: 1.9
+Tested up to: 7.2
+Stable tag: 2.0
 Requires PHP: 7.3
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -187,6 +187,10 @@ To ensure your shipping and fulfillment documents are clear, branded, and optimi
 7. Invoice Templates
 
 == Changelog ==
+
+= 2.0 =
+* Multi Shipping Carriers Integration
+
 = 1.9 =
 * Security: Improved overall plugin stability.
 
